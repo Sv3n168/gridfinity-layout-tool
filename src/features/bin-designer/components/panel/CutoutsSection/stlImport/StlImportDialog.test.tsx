@@ -156,7 +156,7 @@ describe('StlImportDialog', () => {
         onCancel={noop}
       />
     );
-    const row = screen.getByText(/2 × 1 × 3u/);
+    const row = screen.getByRole('switch', { name: /2 × 1 × 3u/ });
     // A bin that will grow to the part is not oversized.
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     fireEvent.click(row);

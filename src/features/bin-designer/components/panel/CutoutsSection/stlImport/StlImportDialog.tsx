@@ -16,7 +16,8 @@ import { Center, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 // Side-effect: must run before any <Text> mounts under this Canvas.
 import '@/shared/webgl/configureTroikaText';
-import { Dialog, Button, CheckboxRow, ProgressBar, Stepper } from '@/design-system';
+import { Dialog, Button, ProgressBar, Stepper } from '@/design-system';
+import { FeatureToggle } from '../../FeatureToggle';
 import { SpaceMouseController } from '@/shared/spacemouse/components/SpaceMouseController';
 import { useTranslation } from '@/i18n';
 import { MAX_MESH_TRIANGLES_PER_DESIGN } from '@/shared/generation/meshAsset';
@@ -173,12 +174,12 @@ export function StlImportDialog({
           )}
 
           {pending.fit && onFitBinChange && (
-            <CheckboxRow
+            <FeatureToggle
               label={t('binDesigner.cutouts.stlImport.fitBin', {
                 size: `${String(pending.fit.width)} × ${String(pending.fit.depth)} × ${String(pending.fit.height)}u`,
               })}
               checked={fitBin}
-              onChange={onFitBinChange}
+              onChange={() => onFitBinChange(!fitBin)}
               disabled={importing || placing}
             />
           )}
