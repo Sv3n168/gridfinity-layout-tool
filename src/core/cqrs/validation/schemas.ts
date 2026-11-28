@@ -8,6 +8,7 @@
  * detection, layer existence) are handled by command handlers.
  */
 
+import { DOWEL_SHAPES } from '@/shared/constants/dowelConnector';
 import * as z from 'zod';
 import { CONSTRAINTS } from '@/core/constants';
 import { binItemsSchema } from './binItems';
@@ -339,6 +340,7 @@ const baseplateParamsSchema = z.object({
   connectorNubs: z.boolean().optional(),
   invertDovetails: z.boolean().optional(),
   connectorStyle: z.enum(BASEPLATE_CONNECTOR_STYLES).optional(),
+  connectorDowelShape: z.enum(DOWEL_SHAPES).optional(),
   lightweight: z.boolean().optional(),
   solidFloor: z.boolean().optional(),
   ecoPlate: z.boolean().optional(),

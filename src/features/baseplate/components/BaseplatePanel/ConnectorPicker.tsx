@@ -16,9 +16,10 @@ import {
   IconConnectorPuzzle,
   IconConnectorDovetailKey,
   IconConnectorSnapClip,
+  IconConnectorDowel,
 } from './connectorIcons';
 
-export type ConnectorChoice = 'none' | 'dovetail' | 'puzzle' | 'dovetailKey' | 'snapClip';
+export type ConnectorChoice = 'none' | 'dovetail' | 'puzzle' | 'dovetailKey' | 'snapClip' | 'dowel';
 
 const OPTIONS: ReadonlyArray<{
   value: ConnectorChoice;
@@ -55,6 +56,12 @@ const OPTIONS: ReadonlyArray<{
     titleKey: 'baseplate.connectorStyle.snapClip',
     descKey: 'baseplate.connectorDesc.snapClip',
     Icon: IconConnectorSnapClip,
+  },
+  {
+    value: 'dowel',
+    titleKey: 'baseplate.connectorStyle.dowel',
+    descKey: 'baseplate.connectorDesc.dowel',
+    Icon: IconConnectorDowel,
   },
 ];
 

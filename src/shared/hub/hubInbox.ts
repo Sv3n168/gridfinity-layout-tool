@@ -9,7 +9,7 @@ import { useEffect, useRef } from 'react';
 import { appPathname } from '@/shared/utils/appBase';
 import { dispatchSyntheticPopstate } from '@/shared/hooks/useDesignerRouting';
 
-export type HubFileKind = 'stl' | 'svg';
+export type HubFileKind = 'stl' | 'svg' | 'layout';
 
 interface Pending {
   readonly kind: HubFileKind;
@@ -21,7 +21,14 @@ const listeners = new Set<() => void>();
 
 function kindOf(name: string): HubFileKind | null {
   const ext = /\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase();
-  return ext === 'stl' || ext === 'svg' ? ext : null;
+  if (ext === 'stl' || ext === 'svg') return ext;
+  // A layout file goes to the planner; the hub sends bin designs as STL or SVG.
+  return ext === 'json' ? 'layout' : null;
+}
+
+/** Whether a cutout file (STL, SVG) is waiting; a waiting layout does not open the cutout editor. */
+export function hasPendingCutoutFiles(): boolean {
+  return queue.some((item) => item.kind !== 'layout');
 }
 
 export function hasPendingHubFiles(): boolean {
@@ -65,7 +72,12 @@ export function installHubInbox(): void {
     event.preventDefault();
     queue.push({ kind, file });
     const path = appPathname();
-    if (path !== '/designer' && path !== '/designer/') {
+    if (kind === 'layout') {
+      if (path !== '/' && !path.startsWith('/l/')) {
+        window.history.pushState(null, '', '/');
+        dispatchSyntheticPopstate();
+      }
+    } else if (path !== '/designer' && path !== '/designer/') {
       window.history.pushState({ designId: null }, '', '/designer');
       dispatchSyntheticPopstate();
     }

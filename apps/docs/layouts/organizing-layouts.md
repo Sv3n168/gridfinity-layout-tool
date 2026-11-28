@@ -3,6 +3,8 @@ title: Organize your layouts
 description: 'Open, rename, copy and sort your layouts in folders, restore an earlier version, and undo changes.'
 sources:
   - src/features/layout-library/
+  - src/features/places/
+  - src/features/bin-inspector/components/Inspector/BinItemsEditor/
   - src/features/snapshots/
   - src/core/storage/SnapshotService.ts
   - src/shared/hooks/useSnapshotAutoSave.ts
@@ -78,7 +80,29 @@ To put a layout in a folder, open its more actions menu and choose <Ui k="layout
 
 To rename a folder, double-click its name. To delete a folder, click its delete button two times. Don't worry about what's inside: its layouts and folders move up one level, so you lose no layouts.
 
-With the Places feature in Labs, a folder can also be a place, an area or a unit. See [Find What Your Bins Hold](../settings/labs#find-what-your-bins-hold).
+A folder can also be a place, an area or a unit. See [Find what your bins hold](#find-what-your-bins-hold).
+
+## Find what your bins hold
+
+Forgot which drawer holds the hex keys? Write down what each bin holds, and then find any item in all your layouts.
+
+**Say what a bin holds.** Select a bin in the layout editor, and the inspector gets a <Ui k="inspector.contents.title" /> section. Type an item in <Ui k="inspector.contents.addPlaceholder" />, or paste a list to add many items at once. Each item can have a quantity. A bin holds up to 100 items.
+
+<Screenshot id="settings-labs-bin-contents" alt="The Contents section in the inspector of a selected bin. It lists six hex keys with their quantities, and a box to add an item or paste a list." spec="Layout editor, desktop. Select a bin with six items in its contents. Crop to the Contents section of the inspector." />
+
+**Find a bin.** In the layout editor, press <kbd>Ctrl</kbd>+<kbd>K</kbd> (<kbd>Cmd</kbd>+<kbd>K</kbd> on a Mac) and type what you look for. The command palette shows the matching bins above the commands, with the folder, the layout and the layer of each one. It searches item names, bin labels and notes. Select a result to open its layout and select the bin. On a phone, use <Ui k="places.find.placeholder" /> in the layouts sheet.
+
+<Screenshot id="settings-labs-find" alt="The command palette with hex key typed. The Bins group lists two matches: 1.5 mm hex key in the Workbench layout and Ball-end hex key set in the Garage bench layout, each with its layer." spec="Layout editor, desktop and two layouts whose bins list hex keys in their contents. Press Ctrl+K and type hex key. Crop to the palette." />
+
+**Folders as places.** In the layout manager, a folder can be one of three kinds:
+
+- <Ui k="places.kind.place" />, for example your home or your shop. A place is always at the top level. <Ui k="places.newPlace" /> makes a new one.
+- <Ui k="places.kind.area" />. A folder is an area until you change its kind.
+- <Ui k="places.kind.unit" />.
+
+To change the kind, click the swap button (<Ui k="places.kind.change" />) next to the folder. On a computer, the header of the layout editor shows where the open layout is.
+
+See [Keyboard and command palette](../settings/keyboard-and-command-palette) for the palette.
 
 ## Go back to an earlier version
 

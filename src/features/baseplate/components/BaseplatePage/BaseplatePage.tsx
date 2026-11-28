@@ -47,7 +47,6 @@ import {
 } from '@/shared/components/ExportDialog';
 import { useToastStore } from '@/core/store/toast';
 import { useSettingsStore } from '@/core/store/settings';
-import { ExperimentalKernelBadge } from '@/shared/components/ExperimentalKernelBadge';
 import type { ExportFileFormat } from '@/shared/types/bin';
 
 const BaseplateLibraryModal = lazyWithRetry(() =>
@@ -343,7 +342,6 @@ export function BaseplatePage() {
           </aside>
           <main className="relative flex-1 overflow-hidden">
             {preview}
-            <ExperimentalKernelBadge />
           </main>
         </div>
       ) : isLandscape ? (
@@ -351,7 +349,6 @@ export function BaseplatePage() {
         <div className="flex flex-1 overflow-hidden">
           <main className="relative flex-1 overflow-hidden">
             {preview}
-            <ExperimentalKernelBadge />
           </main>
           <aside className="w-64 shrink-0 overflow-hidden border-l border-stroke-subtle bg-surface-secondary">
             {panel}
@@ -365,7 +362,6 @@ export function BaseplatePage() {
             style={{ height: isMobile ? '40vh' : '50vh' }}
           >
             {preview}
-            <ExperimentalKernelBadge />
           </main>
           <aside className="flex-1 overflow-hidden bg-surface-secondary">{panel}</aside>
         </div>

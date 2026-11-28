@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { useLabsStore } from '@/core/store';
 import { useMobileStore } from '@/core/store/mobile';
 import { Button } from '@/design-system';
 import { resetAllStores } from '@/test/testUtils';
@@ -20,17 +19,15 @@ import { MobileLayoutsFind } from './MobileLayoutsFind';
 describe('MobileLayoutsFind', () => {
   beforeEach(() => {
     resetAllStores();
-    useLabsStore.getState().disableFeature('places');
   });
 
-  it('shows only the layouts while the places flag is off', () => {
+  it('shows the layouts until a search is typed', () => {
     render(<MobileLayoutsFind />);
     expect(screen.getByText('Layouts list')).toBeInTheDocument();
-    expect(screen.queryByLabelText('Find a bin')).toBeNull();
+    expect(screen.getByLabelText('Find a bin')).toBeInTheDocument();
   });
 
   it('swaps the layouts for bin results while a search is typed', async () => {
-    useLabsStore.getState().enableFeature('places');
     render(<MobileLayoutsFind />);
     const search = screen.getByLabelText('Find a bin');
 
@@ -43,7 +40,6 @@ describe('MobileLayoutsFind', () => {
   });
 
   it('closes the sheet when a result is chosen', async () => {
-    useLabsStore.getState().enableFeature('places');
     useMobileStore.getState().setActiveMobilePanel('layouts');
     render(<MobileLayoutsFind />);
     fireEvent.change(screen.getByLabelText('Find a bin'), { target: { value: 'm3' } });

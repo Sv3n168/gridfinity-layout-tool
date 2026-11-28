@@ -4,6 +4,7 @@
  * invalidate every consumer of the general constants module.
  */
 
+import { isDowelShape } from '@/shared/constants/dowelConnector';
 import type {
   StoredBaseplateParams,
   PaddingAnchor,
@@ -210,8 +211,12 @@ export function migrateBaseplateParams(stored: unknown): StoredBaseplateParams {
     ...(obj.connectorStyle === 'dovetail' ||
     obj.connectorStyle === 'puzzle' ||
     obj.connectorStyle === 'dovetailKey' ||
-    obj.connectorStyle === 'snapClip'
+    obj.connectorStyle === 'snapClip' ||
+    obj.connectorStyle === 'dowel'
       ? { connectorStyle: obj.connectorStyle }
+      : {}),
+    ...(isDowelShape(obj.connectorDowelShape)
+      ? { connectorDowelShape: obj.connectorDowelShape }
       : {}),
     ...(typeof obj.connectorSlotsAllEdges === 'boolean'
       ? { connectorSlotsAllEdges: obj.connectorSlotsAllEdges }

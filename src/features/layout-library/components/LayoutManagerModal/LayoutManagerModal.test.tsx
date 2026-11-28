@@ -762,7 +762,7 @@ describe('LayoutManagerModal folders', () => {
     const list = screen.getByRole('listbox', { name: 'Available layouts' });
     expect(within(list).getAllByRole('option')).toHaveLength(3);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open folder Study' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Open folder Study\b/ }));
     expect(
       within(screen.getByRole('listbox', { name: 'Available layouts' })).getAllByRole('option')
     ).toHaveLength(1);
@@ -778,7 +778,7 @@ describe('LayoutManagerModal folders', () => {
     const { library } = useLibraryStore.getState();
     useLibraryStore.setState({ library: { ...library, entries: [...library.entries, ...more] } });
     render(<LayoutManagerModal isOpen onClose={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Open folder Study' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Open folder Study\b/ }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Search layouts' }), {
       target: { value: 'Top' },
     });
@@ -856,7 +856,7 @@ describe('LayoutManagerModal folders', () => {
 
   it('creates a folder under the selection and falls back to all layouts when the selection is deleted', async () => {
     render(<LayoutManagerModal isOpen onClose={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Open folder Study' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Open folder Study\b/ }));
     fireEvent.click(screen.getByRole('button', { name: 'New folder' }));
     const input = screen.getByRole('textbox', { name: 'Folder name' });
     fireEvent.change(input, { target: { value: 'Cupboard' } });
@@ -864,7 +864,7 @@ describe('LayoutManagerModal folders', () => {
     await waitFor(() => {
       expect(useLibraryStore.getState().library.folders?.map((f) => f.name)).toContain('Cupboard');
     });
-    expect(screen.getByRole('button', { name: 'Open folder Cupboard' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Open folder Cupboard\b/ })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete folder: Study' }));
     fireEvent.click(screen.getByRole('button', { name: 'Delete?: Study' }));

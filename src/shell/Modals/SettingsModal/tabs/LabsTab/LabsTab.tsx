@@ -1,12 +1,7 @@
 import { useShallow } from 'zustand/react/shallow';
 import { useLabsStore } from '@/core/store';
 import { FEATURE_FLAGS } from '@/core/labs';
-import {
-  EngineSelector,
-  FeatureCard,
-  KERNEL_FEATURE_IDS,
-  SparklesIcon,
-} from '@/features/labs/components';
+import { FeatureCard, KERNEL_FEATURE_IDS, SparklesIcon } from '@/features/labs/components';
 import { useTranslation } from '@/i18n';
 import { SettingSection } from '../../components/SettingSection/SettingSection';
 
@@ -35,10 +30,6 @@ export function LabsTab() {
         hint={t('settings.labsHint')}
         icon={<SparklesIcon className="h-5 w-5 text-accent" />}
       >
-        <div className="mb-3">
-          <EngineSelector />
-        </div>
-
         {toggleableFeatures.length > 0 ? (
           <div className="space-y-3">
             {toggleableFeatures.map((feature) => {

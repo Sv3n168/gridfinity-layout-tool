@@ -42,6 +42,7 @@ import {
 } from '@/core/types';
 import { DESIGNER_CONSTRAINTS } from '@/features/bin-designer/constants/gridfinity';
 import { BASEPLATE_CONNECTOR_STYLES } from '@/shared/types/bin';
+import { DOWEL_SHAPES } from '@/shared/constants/dowelConnector';
 import { LABEL_SOCKET_STYLES } from '@/shared/constants/labelPlates';
 import {
   DEFAULT_DETACHABLE_PIN_DIAMETER_MM,
@@ -142,6 +143,7 @@ const SOURCES: Record<string, unknown> = {
   CONSTRAINTS,
   DESIGNER_CONSTRAINTS,
   BASEPLATE_CONNECTOR_STYLES,
+  DOWEL_SHAPES,
   BIN_STYLES,
   CROSS_DIVIDER_STYLES,
   CUTOUT_ARRAY_MODES,

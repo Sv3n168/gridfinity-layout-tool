@@ -1028,7 +1028,6 @@ const en: Record<string, string> = {
   'settings.labsCheckBack': 'Check back soon — new features are always in the works!',
   'settings.privacyPolicy': 'Privacy Policy',
   'settings.termsOfService': 'Terms of Service',
-  'settings.experimental': 'Experimental',
   'settings.drawerDimensions': 'Drawer dimensions',
   'settings.gridSettings': 'Grid settings',
 
@@ -3769,6 +3768,7 @@ const en: Record<string, string> = {
   'binDesigner.cutouts.stlImport.overBudget':
     'This mesh would exceed the design’s triangle limit. Remove a mesh imprint first.',
   'binDesigner.cutouts.stlImport.place': 'Place in bin',
+  'binDesigner.cutouts.stlImport.fitBin': 'Fit the bin to the part ({size})',
   'binDesigner.importBin.title': 'Import STL as bin',
   'binDesigner.importBin.widthUnits': 'Width (units)',
   'binDesigner.importBin.depthUnits': 'Depth (units)',
@@ -5059,6 +5059,18 @@ const en: Record<string, string> = {
   'baseplate.connectorDesc.puzzle': 'Locks pieces together',
   'baseplate.connectorDesc.dovetailKey': 'Separate locking key',
   'baseplate.connectorDesc.snapClip': 'Snap-in seam clip',
+  'baseplate.connectorStyle.dowel': 'Dowel',
+  'baseplate.connectorDesc.dowel': 'Pins in drilled holes',
+  'baseplate.connectors.dowelTooThin':
+    'This plate has no room for dowel holes. Turn on magnets or a solid floor.',
+  'baseplate.dowel.shape': 'Pin shape',
+  'baseplate.dowel.auto': 'Automatic',
+  'baseplate.dowel.hexagon': 'Hexagon',
+  'baseplate.dowel.circle': 'Round',
+  'baseplate.dowel.square': 'Square',
+  'baseplate.dowel.triangle': 'Triangle',
+  'baseplate.dowel.filament': '1.75 mm filament',
+  'baseplate.dowel.summary': '{size} mm thick, {length} mm long',
   'baseplate.connectorFit.label': 'Tolerance',
   'baseplate.connectorFit.info':
     'Adjusts the connector gap (mm) to tune fit for your printer and filament. Higher = looser, lower = tighter.',
@@ -5185,11 +5197,6 @@ const en: Record<string, string> = {
   'labs.earlyAccess': 'Early access',
   'labs.enabled': 'On',
   'labs.featureToggle': 'Turn {name} {status}',
-
-  // Labs — Experimental Kernel Badge
-  'labs.experimentalKernel.title': 'Alternative 3D engine active',
-  'labs.experimentalKernel.warning': 'Exports may have geometry defects.',
-  'labs.experimentalKernel.labsSettings': 'Labs settings',
 
   // Labs — 3D Engine Selector
   'labs.engine.title': '3D Engine',
@@ -6720,6 +6727,9 @@ const en: Record<string, string> = {
   'labels.paste.placeholder':
     'One label on each line. You can paste rows from a spreadsheet or an order page: part numbers go on a second line.',
   'labels.paste.add': 'Add to list',
+  'labels.fromLayout': 'Take from current drawer',
+  'labels.fromLayout.none': 'This drawer has no bins with a name or contents yet.',
+  'labels.fromLayout.added': 'Added {count} labels from the drawer.',
   'labels.paste.full':
     'The list holds up to {max} labels. Paste fewer rows, or remove some labels first.',
   'labels.row.name': 'Label text',

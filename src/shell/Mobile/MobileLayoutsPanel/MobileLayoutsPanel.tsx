@@ -12,7 +12,6 @@ import {
   folderKind,
   folderPath,
 } from '@/core/storage';
-import { useFeatureFlag } from '@/shared/hooks/useFeatureFlag';
 import { FOLDER_KIND_ICON } from '@/shared/constants/iconPaths';
 import { FOLDER_KIND_ACTION, FOLDER_KIND_NAME, offeredKinds } from '@/shared/utils/folderKinds';
 import { FolderBreadcrumb, FolderPickList } from '@/features/layout-library';
@@ -102,7 +101,6 @@ export function MobileLayoutsPanel() {
   const closeMobilePanel = useMobileStore((state) => state.closeMobilePanel);
   const announceToScreenReader = useInteractionStore((state) => state.announceToScreenReader);
   const folderOps = useLayoutFolders();
-  const placesEnabled = useFeatureFlag('places');
 
   const entries = library.entries;
   const hasFolders = folderOps.folders.length > 0;
@@ -366,7 +364,7 @@ export function MobileLayoutsPanel() {
           {t('mobile.layouts.layoutCount', { count: entries.length })}
         </div>
         <div className="flex items-center gap-1">
-          {placesEnabled && currentFolderId === null && (
+          {currentFolderId === null && (
             <Button
               variant="ghost"
               size="sm"
@@ -407,15 +405,11 @@ export function MobileLayoutsPanel() {
                 <Button
                   variant="ghost"
                   onClick={() => setFolderId(folder.id)}
-                  aria-label={
-                    placesEnabled
-                      ? `${t('layouts.folders.open', { name: folder.name })}, ${t(FOLDER_KIND_NAME[folderKind(folder)])}`
-                      : t('layouts.folders.open', { name: folder.name })
-                  }
+                  aria-label={`${t('layouts.folders.open', { name: folder.name })}, ${t(FOLDER_KIND_NAME[folderKind(folder)])}`}
                   className="min-w-0 flex-1 justify-start gap-3 rounded-none p-4 text-left hover:bg-transparent"
                 >
                   <SvgIcon
-                    path={placesEnabled ? FOLDER_KIND_ICON[folderKind(folder)] : ICON_PATHS.folder}
+                    path={FOLDER_KIND_ICON[folderKind(folder)]}
                     className="w-5 h-5 shrink-0 text-accent"
                   />
                   <span className="min-w-0 flex-1 truncate text-base font-medium text-content">
@@ -659,8 +653,7 @@ export function MobileLayoutsPanel() {
             >
               {t('layouts.folders.rename')}
             </Button>
-            {placesEnabled &&
-              offeredKinds(folderKind(folderMenu), currentFolderId === null).map((kind) => (
+            {offeredKinds(folderKind(folderMenu), currentFolderId === null).map((kind) => (
                 <Button
                   key={kind}
                   variant="secondary"

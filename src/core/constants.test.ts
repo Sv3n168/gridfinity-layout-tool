@@ -476,6 +476,7 @@ describe('migrateBaseplateParams', () => {
       invertDovetails: true,
       preferIdenticalPieces: true,
       connectorStyle: 'puzzle',
+      connectorDowelShape: 'hexagon',
       connectorSlotsAllEdges: true,
       connectorFitOffset: 0.1,
       cornerRadius: mm(4),

@@ -2,7 +2,6 @@ import { Suspense, useState } from 'react';
 import { useMobileStore } from '@/core/store/mobile';
 import { SearchInput } from '@/design-system';
 import { useTranslation } from '@/i18n';
-import { useFeatureFlag } from '@/shared/hooks/useFeatureFlag';
 import { lazyWithRetry, namedExport } from '@/shared/utils/lazyWithRetry';
 import { MobileLayoutsPanel } from '../MobileLayoutsPanel';
 
@@ -12,11 +11,8 @@ const PlacesFindList = lazyWithRetry(() =>
 
 export function MobileLayoutsFind() {
   const t = useTranslation();
-  const enabled = useFeatureFlag('places');
   const closeMobilePanel = useMobileStore((state) => state.closeMobilePanel);
   const [query, setQuery] = useState('');
-
-  if (!enabled) return <MobileLayoutsPanel />;
 
   return (
     <div>

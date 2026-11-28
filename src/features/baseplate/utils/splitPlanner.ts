@@ -701,6 +701,7 @@ export function pieceToBaseplateParams(
     // Dovetail key seams are symmetric, so connectorStyle is rotation-invariant —
     // copy it straight through (unlike padding/edges, which rotate with `rot`).
     connectorStyle: parentParams.connectorStyle,
+    connectorDowelShape: parentParams.connectorDowelShape,
     // All-edge slots are symmetric across all four sides, so — like the
     // style — the flag is rotation-invariant. Which sides actually get a slot is
     // derived per-piece from the (already rotated) edges and padding.

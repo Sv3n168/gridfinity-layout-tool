@@ -22,6 +22,10 @@ vi.mock('zustand/shallow', () => ({
   useShallow: (fn: unknown) => fn,
 }));
 
+vi.mock('@/features/labs/components', () => ({
+  EngineSelector: () => <div data-testid="engine-selector" />,
+}));
+
 vi.mock('@/core/store', () => ({
   useSettingsStore: (selector: (state: Record<string, unknown>) => unknown) =>
     selector({
@@ -163,5 +167,10 @@ describe('GeneralTab', () => {
         window.matchMedia = originalMatchMedia;
       }
     });
+  });
+
+  it('offers the 3D engine choice', () => {
+    render(<GeneralTab />);
+    expect(screen.getByTestId('engine-selector')).toBeInTheDocument();
   });
 });

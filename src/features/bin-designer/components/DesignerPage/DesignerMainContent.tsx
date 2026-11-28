@@ -16,13 +16,12 @@ import { BentoWorkspace } from '@/features/bin-designer/components/BentoWorkspac
 import { ResizeDivider } from '@/features/bin-designer/components/CutoutWorkspace/ResizeDivider';
 import { loadSplitRatio } from '@/features/bin-designer/components/CutoutWorkspace/splitRatioStorage';
 import { CutoutDesktopOnlyBanner } from './CutoutDesktopOnlyBanner';
-import { ExperimentalKernelBadge } from '@/shared/components/ExperimentalKernelBadge';
 import { PerfOverlay } from '@/features/bin-designer/components/PerfOverlay';
 import { VariantLock } from '@/features/bin-designer/components/panel/VariantSection/VariantLock';
 import { useDesignerStore } from '@/features/bin-designer/store';
 import { useVariantContext } from '@/features/bin-designer/hooks/useVariantContext';
 import { openParentDesign } from '@/features/bin-designer/utils/openParentDesign';
-import { hasPendingHubFiles, subscribeHubInbox } from '@/shared/hub/hubInbox';
+import { hasPendingCutoutFiles, subscribeHubInbox } from '@/shared/hub/hubInbox';
 import { resolveConstraints } from '@/shared/constraints';
 
 interface DesignerMainContentProps {
@@ -55,7 +54,7 @@ export function DesignerMainContent({
     let timer: ReturnType<typeof setTimeout> | undefined;
     const startedAt = Date.now();
     const openForHubFiles = (): void => {
-      if (!settled || !hasPendingHubFiles()) return;
+      if (!settled || !hasPendingCutoutFiles()) return;
       const { params, setParams, setCutoutEditorOpen } = useDesignerStore.getState();
       if (params.style !== 'solid') {
         setParams(resolveConstraints(params, { feature: 'style.solid', enabled: true }).params);
@@ -121,7 +120,6 @@ export function DesignerMainContent({
         <ResizeDivider ratio={splitRatio} onRatioChange={setSplitRatio} />
         <div className="relative flex-1 overflow-hidden">
           <PreviewCanvas />
-          <ExperimentalKernelBadge />
           <PerfOverlay />
         </div>
       </main>
@@ -135,7 +133,6 @@ export function DesignerMainContent({
         <ParameterPanel frame="docked" />
         <div className="relative flex-1 overflow-hidden">
           <PreviewCanvas />
-          <ExperimentalKernelBadge />
           <PerfOverlay />
         </div>
       </main>
@@ -150,7 +147,6 @@ export function DesignerMainContent({
         <div className="flex flex-1 overflow-hidden">
           <div className="relative flex-1">
             <PreviewCanvas />
-            <ExperimentalKernelBadge />
           </div>
           <div className="w-64 flex-shrink-0 overflow-hidden border-l border-stroke-subtle bg-surface-secondary">
             <ParameterPanel />
@@ -171,7 +167,6 @@ export function DesignerMainContent({
         style={{ height: isMobile ? '40vh' : '50vh' }}
       >
         <PreviewCanvas />
-        <ExperimentalKernelBadge />
       </div>
 
       {/* Parameter panel */}

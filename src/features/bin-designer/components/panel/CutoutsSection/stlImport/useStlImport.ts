@@ -31,6 +31,7 @@ import { defaultEntryChamfer } from '@/features/bin-designer/types';
 import { cutoutInterior } from '@/features/bin-designer/utils/binDimensions';
 import { generateUUID } from '@/shared/utils/uuid';
 import { useHubFiles } from '@/shared/hub/hubInbox';
+import { fitBinToMesh, type MeshFitTarget } from './fitBinToMesh';
 
 /** Default insertion clearance (mm) for an imported tool, matching scans. */
 const STL_DEFAULT_CLEARANCE_MM = 0.4;
@@ -54,6 +55,8 @@ export interface PendingStlImport {
   readonly oversized: boolean;
   /** Triangles the design's meshes already declare, before this one. */
   readonly designTriangles: number;
+  /** Smallest bin that holds the part, or null when the bin cannot be resized to it. */
+  readonly fit: MeshFitTarget | null;
 }
 
 export interface UseStlImportReturn {
@@ -65,6 +68,9 @@ export interface UseStlImportReturn {
   readonly importing: boolean;
   /** True while the pending mesh is being stored for placement. */
   readonly placing: boolean;
+  /** Resize the bin to the part on Place. Defaults on for a bin without cutouts. */
+  readonly fitBin: boolean;
+  readonly setFitBin: (on: boolean) => void;
   /** Re-run the import with the given axis set to an absolute angle (degrees). */
   readonly setAxisRotation: (axis: keyof MeshImportRotation, degrees: number) => void;
   /**
@@ -78,12 +84,16 @@ export interface UseStlImportReturn {
 
 export function useStlImport(): UseStlImportReturn {
   const addMeshCutout = useDesignerStore((s) => s.addMeshCutout);
+  const setParams = useDesignerStore((s) => s.setParams);
+  const startTransaction = useDesignerStore((s) => s.startTransaction);
+  const commitTransaction = useDesignerStore((s) => s.commitTransaction);
   const addToast = useToastStore((s) => s.addToast);
   const t = useTranslation();
 
   const [pending, setPending] = useState<PendingStlImport | null>(null);
   const [importing, setImporting] = useState(false);
   const [placing, setPlacing] = useState(false);
+  const [fitBin, setFitBin] = useState(false);
   /** The import a placement in progress claimed; cancel() releases it. */
   const placingRef = useRef<PendingStlImport | null>(null);
   /** Raw file bytes retained while the dialog is open, for rotation re-runs. */
@@ -112,8 +122,19 @@ export function useStlImport(): UseStlImportReturn {
             return;
           }
           const { asset } = outcome;
-          const current = useDesignerStore.getState().params;
+          const designer = useDesignerStore.getState();
+          const current = designer.params;
           const { innerW, innerD } = cutoutInterior(current);
+          const fit =
+            designer.itemKind === 'bin'
+              ? fitBinToMesh(
+                  current,
+                  asset.sizeMm,
+                  outcome.suggestedCutDepth,
+                  STL_DEFAULT_CLEARANCE_MM,
+                  designer.ui.halfGridMode
+                )
+              : null;
           setPending({
             asset,
             positions: outcome.positions,
@@ -123,6 +144,7 @@ export function useStlImport(): UseStlImportReturn {
             rotation,
             oversized: asset.sizeMm.x > innerW || asset.sizeMm.y > innerD,
             designTriangles: meshTrianglesTotal(current.meshAssets),
+            fit,
           });
         } finally {
           bridgeManager.release();
@@ -155,6 +177,7 @@ export function useStlImport(): UseStlImportReturn {
       }
       void file.arrayBuffer().then((buffer) => {
         bufferRef.current = buffer;
+        setFitBin(useDesignerStore.getState().params.cutouts.length === 0);
         fileNameRef.current = file.name;
         void runImport({ x: 0, y: 0, z: 0 });
       });
@@ -207,7 +230,13 @@ export function useStlImport(): UseStlImportReturn {
       setPending({ ...claimed, designTriangles });
       return;
     }
-    const { innerW, innerD } = cutoutInterior(current);
+    // Resizing and placing are one undo step.
+    const fit = fitBin ? claimed.fit : null;
+    if (fit) {
+      startTransaction();
+      setParams({ width: fit.width, depth: fit.depth, height: fit.height });
+    }
+    const { innerW, innerD } = cutoutInterior(useDesignerStore.getState().params);
     addMeshCutout(
       {
         id: generateUUID(),
@@ -230,15 +259,27 @@ export function useStlImport(): UseStlImportReturn {
       },
       stored ?? asset
     );
+    if (fit) commitTransaction();
     trackEvent('stl_import', {
       success: true,
       triangle_count: asset.triangleCount,
       oversized: claimed.oversized,
+      fit_bin: fit !== null,
     });
     addToast(t('toast.stlImport.success', { name: asset.name }), 'success');
     bufferRef.current = null;
     setPending(null);
-  }, [pending, cancel, addMeshCutout, addToast, t]);
+  }, [
+    pending,
+    cancel,
+    fitBin,
+    startTransaction,
+    setParams,
+    addMeshCutout,
+    commitTransaction,
+    addToast,
+    t,
+  ]);
 
   // Hidden file input (mirrors useSvgImport)
   const handleFileRef = useRef<(file: File) => void>(() => {});
@@ -269,5 +310,15 @@ export function useStlImport(): UseStlImportReturn {
     fileInputRef.current?.click();
   }, []);
 
-  return { triggerImport, pending, importing, placing, setAxisRotation, place, cancel };
+  return {
+    triggerImport,
+    pending,
+    importing,
+    placing,
+    fitBin,
+    setFitBin,
+    setAxisRotation,
+    place,
+    cancel,
+  };
 }
