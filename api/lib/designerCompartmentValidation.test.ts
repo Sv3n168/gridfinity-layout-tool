@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  validateFreeWalls,
   validateDividers,
   validateCellMask,
   validateCompartments,
@@ -500,6 +501,19 @@ describe('validateCompartments', () => {
       ).toBeNull();
     });
 
+    it('accepts a divider with its own height and rejects a negative one', () => {
+      const withHeight = (heightMm: unknown) =>
+        validateCompartments({
+          ...adjacentCells(),
+          dividerOverrides: [
+            { compartmentA: 0, compartmentB: 1, offsetStart: 0, offsetEnd: 0, heightMm },
+          ],
+        });
+      expect(withHeight(12.5)).toBeNull();
+      expect(withHeight(-1)).toBe('compartments.dividerOverrides[0].heightMm must be 0..500');
+      expect(withHeight('12')).toBe('compartments.dividerOverrides[0].heightMm must be 0..500');
+    });
+
     it('rejects dividerOverrides that is not an array', () => {
       expect(validateCompartments({ ...adjacentCells(), dividerOverrides: 'bad' })).toBe(
         'compartments.dividerOverrides must be an array'
@@ -920,6 +934,25 @@ describe('validateCompartments — shadow-box colours', () => {
     );
     expect(validateCompartments({ ...base(), compartmentColorScopes: 'floor' })).toBe(
       'compartments.compartmentColorScopes must be an array'
+    );
+  });
+});
+
+describe('validateFreeWalls', () => {
+  const wall = { id: 'fw1', x0: 0, y0: 10, x1: 80, y1: 10, heightMm: 20, thicknessMm: 1.2 };
+  it('accepts absent and well-formed walls', () => {
+    expect(validateFreeWalls(undefined)).toBeNull();
+    expect(validateFreeWalls([wall])).toBeNull();
+  });
+  it('rejects bad shapes and numbers', () => {
+    expect(validateFreeWalls({})).toBe('freeWalls must be an array');
+    expect(validateFreeWalls([{ ...wall, x1: 1200 }])).toBe('freeWalls[0].x1 must be 0..1000');
+    expect(validateFreeWalls([{ ...wall, thicknessMm: 0.1 }])).toBe(
+      'freeWalls[0].thicknessMm must be 0.4..10'
+    );
+    expect(validateFreeWalls([{ ...wall, id: '' }])).toBe('freeWalls[0].id must be a short string');
+    expect(validateFreeWalls(Array.from({ length: 33 }, () => wall))).toBe(
+      'freeWalls allows at most 32'
     );
   });
 });

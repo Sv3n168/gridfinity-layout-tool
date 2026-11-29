@@ -14,6 +14,7 @@ import type {
   DividerOverride,
   DividerPieceConfig,
   FloorPatternConfig,
+  FreeWall,
   HandleConfig,
   HandleSide,
   LabelTabConfig,
@@ -106,6 +107,7 @@ export const BIN_PARAMS_KEYS = [
   'overhang',
   'extraWallHeightMm',
   'slant',
+  'freeWalls',
 ] as const;
 export type _BinParamsKeys = Assert<KeysMatch<keyof BinParams, (typeof BIN_PARAMS_KEYS)[number]>>;
 
@@ -179,10 +181,14 @@ export const DIVIDER_OVERRIDE_KEYS = [
   'offsetStart',
   'offsetEnd',
   'rakeDeg',
+  'heightMm',
 ] as const;
 export type _DividerOverrideKeys = Assert<
   KeysMatch<keyof DividerOverride, (typeof DIVIDER_OVERRIDE_KEYS)[number]>
 >;
+
+export const FREE_WALL_KEYS = ['id', 'x0', 'y0', 'x1', 'y1', 'heightMm', 'thicknessMm'] as const;
+export type _FreeWallKeys = Assert<KeysMatch<keyof FreeWall, (typeof FREE_WALL_KEYS)[number]>>;
 
 export const STASHED_COMPARTMENT_KEYS = ['w', 'h', 'cells', 'label'] as const;
 export type _StashedCompartmentKeys = Assert<

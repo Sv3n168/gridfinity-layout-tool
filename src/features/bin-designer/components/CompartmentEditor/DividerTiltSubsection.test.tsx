@@ -61,9 +61,10 @@ describe('DividerTiltSubsection', () => {
     expect(screen.getByText('Between Comp 1 (left) and Comp 2 (right)')).toBeInTheDocument();
     expect(screen.getByRole('slider', { name: /^angle$/i })).toBeInTheDocument();
     expect(screen.getByRole('slider', { name: /^lean$/i })).toBeInTheDocument();
-    // Angle and Lean are the visible numeric fields; Shift stays in the
-    // collapsed Fine-tune, and the endpoint offsets are not exposed at all.
-    expect(screen.getAllByRole('spinbutton')).toHaveLength(2);
+    // Angle, Lean and the divider's own height are the visible numeric fields;
+    // Shift stays in the collapsed Fine-tune, and the endpoint offsets are not exposed at all.
+    expect(screen.getAllByRole('spinbutton')).toHaveLength(3);
+    expect(screen.getByRole('spinbutton', { name: 'Height of this divider' })).toBeInTheDocument();
     expect(screen.queryByRole('spinbutton', { name: /Top|Bottom|Left|Right/i })).toBeNull();
   });
 

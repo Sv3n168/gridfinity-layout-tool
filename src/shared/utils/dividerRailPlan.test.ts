@@ -211,3 +211,39 @@ describe('dividerRailSides', () => {
     ).toEqual(['front', 'back']);
   });
 });
+
+describe('dividerRailBlocks with free walls and own heights', () => {
+  const ONE: CompartmentConfig = { cols: 1, rows: 1, thickness: 1.2, cells: [0] };
+
+  it('a free wall ending on the front wall takes that crossing only', () => {
+    const blocks = dividerRailBlocks(
+      bin(ONE, {
+        freeWalls: [{ id: 'fw1', x0: 30, y0: 0, x1: 30, y1: 20, heightMm: 300, thicknessMm: 1.2 }],
+      })
+    );
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0].side).toBe('front');
+    expect(blocks[0].hi - blocks[0].lo).toBeCloseTo(1.2 + 2 * DIVIDER_RAIL_MARGIN, 5);
+  });
+
+  it('a low free wall and a shortened divider leave the rails alone', () => {
+    expect(
+      dividerRailBlocks(
+        bin(ONE, {
+          freeWalls: [{ id: 'fw1', x0: 30, y0: 0, x1: 30, y1: 20, heightMm: 5, thicknessMm: 1.2 }],
+        })
+      )
+    ).toEqual([]);
+    expect(
+      dividerRailBlocks(
+        bin({
+          ...TWO_COLUMNS,
+          dividerOverrides: [
+            { compartmentA: 0, compartmentB: 1, offsetStart: 0, offsetEnd: 0, heightMm: 5 },
+          ],
+        })
+      )
+    ).toEqual([]);
+  });
+});
+

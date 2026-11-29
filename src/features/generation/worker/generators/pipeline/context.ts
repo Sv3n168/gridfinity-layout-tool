@@ -17,6 +17,7 @@ import type { BinParams } from '@/shared/types/bin';
 import {
   hasDetachableFeet,
   hasDividerLean,
+  hasShortenedDivider,
   isUndersideRelief,
   resolveLipTip,
   resolveTileFloorThickness,
@@ -312,6 +313,7 @@ export function deriveDimensions(
     // A leaning divider is a plane, and a cut pocket is a Z-extrusion, so the
     // cut path cannot express one at all. Same fallback a partial height takes.
     !hasDividerLean(params.compartments) &&
+    !hasShortenedDivider(params.compartments, interiorHeight) &&
     // A collar builds the shell taller than the interior; the multi-cavity cut
     // path would cut pockets to the raised rim, making dividers full-height to
     // the new top. Route to the additive path (short divider boxes from the

@@ -14,6 +14,7 @@ import type { BinParams } from '@/shared/types/bin';
 import {
   buildOverrideLookup,
   dividerFootDrift,
+  dividerOverrideHeight,
   findPairAwareRuns,
   overrideKey,
 } from '@/shared/types/bin';
@@ -282,10 +283,10 @@ function buildCompartmentWallsInScope(
           startY,
           endX: xPos + override.offsetEnd,
           endY,
-          driftX: dividerFootDrift(override, wallHeight),
+          driftX: dividerFootDrift(override, dividerOverrideHeight(override, wallHeight)),
           driftY: 0,
           thickness,
-          height: wallHeight,
+          height: dividerOverrideHeight(override, wallHeight),
           binInnerW: innerW,
           binInnerD: innerD,
         });
@@ -322,9 +323,9 @@ function buildCompartmentWallsInScope(
           endX,
           endY: yPos + override.offsetEnd,
           driftX: 0,
-          driftY: dividerFootDrift(override, wallHeight),
+          driftY: dividerFootDrift(override, dividerOverrideHeight(override, wallHeight)),
           thickness,
-          height: wallHeight,
+          height: dividerOverrideHeight(override, wallHeight),
           binInnerW: innerW,
           binInnerD: innerD,
         });

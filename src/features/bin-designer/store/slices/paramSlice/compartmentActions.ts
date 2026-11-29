@@ -14,6 +14,7 @@ import {
 import type {
   CompartmentColorScope,
   DividerOverride,
+  FreeWall,
 } from '@/features/bin-designer/types/compartments';
 import { isErr } from '@/core/result';
 import { getFeatureStatus } from '@/shared/constraints';
@@ -352,15 +353,17 @@ export function createCompartmentActions(set: Set, get: Get) {
       set((state) => {
         pushHistoryEntry(state);
         const next = prev.filter((o) => !(o.compartmentA === a && o.compartmentB === b));
-        // Treat zero offsets as "remove" so the storage stays tidy and the
+        // Treat a neutral override as "remove" so the storage stays tidy and the
         // empty array can be omitted from persisted JSON.
-        if (offsetStart !== 0 || offsetEnd !== 0 || rakeDeg !== 0) {
+        const heightMm = existing?.heightMm;
+        if (offsetStart !== 0 || offsetEnd !== 0 || rakeDeg !== 0 || heightMm !== undefined) {
           next.push({
             compartmentA: a,
             compartmentB: b,
             offsetStart,
             offsetEnd,
             ...(rakeDeg !== 0 ? { rakeDeg } : {}),
+            ...(heightMm !== undefined ? { heightMm } : {}),
           });
         }
         state.params.compartments = {
@@ -375,8 +378,25 @@ export function createCompartmentActions(set: Set, get: Get) {
         compartmentA < compartmentB ? [compartmentA, compartmentB] : [compartmentB, compartmentA];
       const { params } = get();
       const prev = params.compartments.dividerOverrides ?? [];
-      const next = prev.filter((o) => !(o.compartmentA === a && o.compartmentB === b));
-      if (next.length === prev.length) return; // nothing changed
+      const existing = prev.find((o) => o.compartmentA === a && o.compartmentB === b);
+      if (!existing) return;
+      // Resetting the tilt keeps a divider's own height, which is a separate control.
+      const keptHeight = existing.heightMm;
+      if (
+        keptHeight !== undefined &&
+        existing.offsetStart === 0 &&
+        existing.offsetEnd === 0 &&
+        (existing.rakeDeg ?? 0) === 0
+      ) {
+        return;
+      }
+      const next = prev.flatMap((o): DividerOverride[] => {
+        if (o !== existing) return [o];
+        if (keptHeight === undefined) return [];
+        return [
+          { compartmentA: a, compartmentB: b, offsetStart: 0, offsetEnd: 0, heightMm: keptHeight },
+        ];
+      });
       set((state) => {
         pushHistoryEntry(state);
         state.params.compartments = {
@@ -391,7 +411,11 @@ export function createCompartmentActions(set: Set, get: Get) {
     // divider at a time is not what anybody means by undo.
     setDividerOverrides: (overrides: readonly DividerOverride[]) => {
       const kept = overrides.filter(
-        (o) => o.offsetStart !== 0 || o.offsetEnd !== 0 || (o.rakeDeg ?? 0) !== 0
+        (o) =>
+          o.offsetStart !== 0 ||
+          o.offsetEnd !== 0 ||
+          (o.rakeDeg ?? 0) !== 0 ||
+          o.heightMm !== undefined
       );
       const prev = get().params.compartments.dividerOverrides ?? [];
       if (JSON.stringify(prev) === JSON.stringify(kept)) return;
@@ -404,13 +428,75 @@ export function createCompartmentActions(set: Set, get: Get) {
       });
     },
 
+    // One history entry for a multi-selection: setting three dividers to the
+    // same height is one decision. `undefined` returns them to the bin height.
+    setDividerHeights: (
+      pairs: readonly { readonly a: number; readonly b: number }[],
+      heightMm: number | undefined
+    ) => {
+      const prev = get().params.compartments.dividerOverrides ?? [];
+      const byKey = new Map(prev.map((o) => [`${o.compartmentA}|${o.compartmentB}`, o]));
+      for (const pair of pairs) {
+        const [a, b] = pair.a < pair.b ? [pair.a, pair.b] : [pair.b, pair.a];
+        const key = `${a}|${b}`;
+        const base = byKey.get(key) ?? {
+          compartmentA: a,
+          compartmentB: b,
+          offsetStart: 0,
+          offsetEnd: 0,
+        };
+        const { heightMm: _old, ...rest } = base;
+        const updated: DividerOverride = heightMm === undefined ? rest : { ...rest, heightMm };
+        const neutral =
+          updated.offsetStart === 0 &&
+          updated.offsetEnd === 0 &&
+          (updated.rakeDeg ?? 0) === 0 &&
+          updated.heightMm === undefined;
+        if (neutral) byKey.delete(key);
+        else byKey.set(key, updated);
+      }
+      const next = [...byKey.values()];
+      if (JSON.stringify(prev) === JSON.stringify(next)) return;
+      set((state) => {
+        pushHistoryEntry(state);
+        state.params.compartments = {
+          ...state.params.compartments,
+          ...(next.length > 0 ? { dividerOverrides: next } : { dividerOverrides: undefined }),
+        };
+      });
+    },
+
+    setFreeWalls: (walls: readonly FreeWall[]) => {
+      const prev = get().params.freeWalls ?? [];
+      if (JSON.stringify(prev) === JSON.stringify(walls)) return;
+      set((state) => {
+        pushHistoryEntry(state);
+        state.params.freeWalls = walls.length > 0 ? walls.map((w) => ({ ...w })) : undefined;
+      });
+    },
+
     clearDividerOverrides: () => {
       const { params } = get();
       if (!params.compartments.dividerOverrides?.length) return;
       set((state) => {
         pushHistoryEntry(state);
         const { dividerOverrides: _drop, ...rest } = state.params.compartments;
-        state.params.compartments = rest;
+        // Straightening every divider keeps the heights, a separate control.
+        const heights = (_drop ?? []).flatMap((o): DividerOverride[] =>
+          o.heightMm === undefined
+            ? []
+            : [
+                {
+                  compartmentA: o.compartmentA,
+                  compartmentB: o.compartmentB,
+                  offsetStart: 0,
+                  offsetEnd: 0,
+                  heightMm: o.heightMm,
+                },
+              ]
+        );
+        state.params.compartments =
+          heights.length > 0 ? { ...rest, dividerOverrides: heights } : rest;
       });
     },
   };

@@ -5,6 +5,7 @@ import { Button, Stepper } from '@/design-system';
 import { Hint } from '../panel/shared';
 import { FeatureToggle } from '../panel/FeatureToggle';
 import { useSettingsStore } from '@/core/store/settings';
+import { useDesignerStore } from '@/features/bin-designer/store';
 import { trackEvent } from '@/shared/analytics/posthog/trackEvent';
 import { getCompartmentBounds } from '@/features/bin-designer/utils/compartments';
 import {
@@ -83,6 +84,7 @@ export function DividerTiltSubsection() {
             shiftMm={selectedAngleShift.shiftMm}
             conflicts={activeConflicts}
             handlers={handlers}
+            allRows={rows}
             t={t}
           />
         ) : (
@@ -134,6 +136,7 @@ interface InspectorViewProps {
   readonly leanReadout: LeanReadout;
   readonly conflicts: readonly Conflict[];
   readonly handlers: Handlers;
+  readonly allRows: readonly TiltRow[];
   readonly t: Translate;
 }
 
@@ -149,6 +152,7 @@ function InspectorView({
   leanReadout,
   conflicts,
   handlers,
+  allRows,
   t,
 }: InspectorViewProps) {
   const angleLabel = t('binDesigner.angledDividers.angleLabel');
@@ -310,6 +314,15 @@ function InspectorView({
         </div>
       </MoreDisclosure>
 
+      {row.geometry && (
+        <DividerOwnHeight
+          row={row}
+          allRows={allRows}
+          fullHeightMm={row.geometry.dividerHeightMm}
+          t={t}
+        />
+      )}
+
       {row.hasTilt && conflicts.length > 0 && (
         <p className="rounded bg-warning-muted px-2 py-1.5 text-label text-content-secondary">
           {t('binDesigner.angledDividers.conflictNotice')}
@@ -451,3 +464,72 @@ function ReadoutRow({ label, value }: { readonly label: string; readonly value: 
     </div>
   );
 }
+
+const OWN_HEIGHT_STEP_MM = 1;
+
+/** Height of the selected divider alone; at the bin height it carries no override. */
+function DividerOwnHeight({
+  row,
+  allRows,
+  fullHeightMm,
+  t,
+}: {
+  readonly row: TiltRow;
+  readonly allRows: readonly TiltRow[];
+  readonly fullHeightMm: number;
+  readonly t: Translate;
+}) {
+  const own = useDesignerStore(
+    (s) =>
+      s.params.compartments.dividerOverrides?.find(
+        (o) => o.compartmentA === row.compartmentA && o.compartmentB === row.compartmentB
+      )?.heightMm
+  );
+  const setDividerHeights = useDesignerStore((s) => s.setDividerHeights);
+  const full = Math.round(fullHeightMm * 10) / 10;
+  const value = own === undefined ? full : Math.min(own, full);
+  const commit = (pairs: readonly { a: number; b: number }[], mm: number): void => {
+    const clamped = Math.min(full, Math.max(MIN_OWN_HEIGHT_MM, mm));
+    setDividerHeights(pairs, clamped >= full ? undefined : Math.round(clamped * 10) / 10);
+  };
+  const self = [{ a: row.compartmentA, b: row.compartmentB }];
+  return (
+    <div className="flex flex-col gap-1.5 rounded border border-stroke-subtle/60 px-2 py-1.5">
+      <div className="flex items-center justify-between">
+        <span className="text-label text-content-tertiary">
+          {t('binDesigner.dividerOwnHeight.label')}
+        </span>
+        <Stepper
+          value={value}
+          onChange={(v) => commit(self, v)}
+          onStep={(delta) => commit(self, value + delta * OWN_HEIGHT_STEP_MM)}
+          min={MIN_OWN_HEIGHT_MM}
+          max={full}
+          step={0.5}
+          size="md"
+          aria-label={t('binDesigner.dividerOwnHeight.label')}
+        />
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <Hint>{t('binDesigner.dividerOwnHeight.hint', { mm: String(full) })}</Hint>
+        {allRows.length > 1 && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() =>
+              commit(
+                allRows.map((r) => ({ a: r.compartmentA, b: r.compartmentB })),
+                value
+              )
+            }
+            className="shrink-0 px-0 py-0 text-label font-medium text-accent transition-colors hover:bg-transparent hover:text-accent/80"
+          >
+            {t('binDesigner.dividerOwnHeight.applyAll')}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const MIN_OWN_HEIGHT_MM = 2;

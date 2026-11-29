@@ -112,6 +112,7 @@ const PERTURBATIONS: Record<string, unknown> = {
   },
   inserts: bumpEveryNumber,
   cutouts: bumpEveryNumber,
+  freeWalls: bumpEveryNumber,
   fractionalEdgeX: 'start',
   fractionalEdgeY: 'start',
   style: 'slotted',

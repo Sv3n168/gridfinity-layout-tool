@@ -22,6 +22,8 @@ import {
   registryOverhangFields,
   registrySplitFields,
   registrySlantFields,
+  registryParamsEntry,
+  saveDesign,
 } from '@/features/bin-designer';
 import { computeMatchedEdges, edgeForPosition } from '@/shared/utils/fractionalEdge';
 import { isFractional } from '@/core/constants';
@@ -75,6 +77,12 @@ interface UseBinLinkingReturn {
 
   /** Realign a linked design's fractional edge to where `binId` sits. */
   matchDesignEdgesToDrawer: (designId: DesignId, binId: BinId) => Promise<void>;
+
+  /**
+   * Give one bin its own copy of a design it shares with other bins, link only
+   * that bin to the copy, and open the copy in the designer.
+   */
+  makeUniqueDesign: (binId: BinId) => Promise<boolean>;
 }
 
 /**
@@ -405,6 +413,48 @@ export function useBinLinking(): UseBinLinkingReturn {
     [addToast, t]
   );
 
+  const makeUniqueDesign = useCallback(
+    async (binId: BinId): Promise<boolean> => {
+      const bin = layout.bins.find((b) => b.id === binId);
+      const sourceId = bin?.linkedDesignId;
+      if (!bin || !sourceId) return false;
+      const source = await loadDesign(sourceId);
+      // Only parametric designs have a designer to open; meshes and assemblies stay shared.
+      if (isErr(source) || !source.value.params) {
+        addToast({ message: t('designLinking.toast.failedToLoad'), type: 'error', duration: 3000 });
+        return false;
+      }
+      const original = source.value;
+      const suffix = bin.label.trim() || t('designLinking.makeUnique.position', { x: bin.x + 1, y: bin.y + 1 });
+      const saved = await saveDesign({
+        name: `${original.name} – ${suffix}`,
+        kind: original.kind,
+        params: original.params ? { ...original.params } : undefined,
+        envelope: original.envelope,
+        structure: original.structure,
+        thumbnail: original.thumbnail,
+        exportFileNameConfig: original.exportFileNameConfig ? { ...original.exportFileNameConfig } : null,
+        tags: original.tags,
+        lineage: original.lineage,
+        parentDesignId: original.id,
+      });
+      if (isErr(saved)) {
+        addToast({ message: t('designLinking.toast.designUpdateFailed'), type: 'error', duration: 3000 });
+        return false;
+      }
+      const entry = registryParamsEntry(saved.value);
+      if (entry) upsertRegistryEntry(entry);
+      batch(() => {
+        updateBin(binId, { linkedDesignId: saved.value.id });
+      });
+      addToast({ message: t('designLinking.makeUnique.done', { name: saved.value.name }), type: 'success', duration: 2500 });
+      window.history.pushState({ designId: saved.value.id }, '', buildDesignerUrl(saved.value.id, binId));
+      dispatchSyntheticPopstate();
+      return true;
+    },
+    [layout.bins, updateBin, addToast, t]
+  );
+
   // Delete a design and unlink the bin
   const deleteLinkedDesign = useCallback(
     async (binId: BinId, designId: DesignId, designName: string): Promise<boolean> => {
@@ -446,5 +496,6 @@ export function useBinLinking(): UseBinLinkingReturn {
     executeSyncFromDesign,
     navigateToCreateDesign,
     matchDesignEdgesToDrawer,
+    makeUniqueDesign,
   };
 }

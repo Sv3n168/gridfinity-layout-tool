@@ -338,6 +338,8 @@ export function computeInteriorDividerCutouts(
     // plane, so a feature placed against that line lands in open air lower
     // down; stand down until the placement can express the plane.
     if (seg.leanDeg !== 0) continue;
+    // A shortened divider is already the reach-in opening the cutout would make.
+    if (seg.topZ < dividerTopZ) continue;
     // Width and alignment are measured ALONG the wall, so use the true wall
     // length (`wallLen`), which exceeds the axis-projected `segLen` on tilted
     // dividers.

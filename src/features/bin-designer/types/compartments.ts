@@ -251,6 +251,29 @@ export interface DividerOverride {
    * design's `communityParamsFingerprint`.
    */
   readonly rakeDeg?: number;
+  /**
+   * Height of this one divider in mm, in the same frame as `dividerHeight`
+   * and never above it. Absent means the bin-wide height.
+   */
+  readonly heightMm?: number;
+}
+
+/**
+ * A fixed wall drawn freely in the interior, independent of the compartment
+ * grid. Millimetres from the inner front-left corner, Y toward the back; the
+ * wall is centred on the line from (x0, y0) to (x1, y1) and clipped to the
+ * interior. It only divides space: scoops, floor raises and labels still
+ * follow the grid compartments.
+ */
+export interface FreeWall {
+  readonly id: string;
+  readonly x0: number;
+  readonly y0: number;
+  readonly x1: number;
+  readonly y1: number;
+  /** Above the cavity floor, capped at the interior height. */
+  readonly heightMm: number;
+  readonly thicknessMm: number;
 }
 
 /** Profile shape of a finger-scoop ramp: concave fillet or flat chamfer. */

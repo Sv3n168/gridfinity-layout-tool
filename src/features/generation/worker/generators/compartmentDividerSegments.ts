@@ -9,6 +9,7 @@ import type { BinParams } from '@/shared/types/bin';
 import {
   buildOverrideLookup,
   dividerFootDrift,
+  dividerOverrideHeight,
   findPairAwareRuns,
   overrideKey,
 } from '@/shared/types/bin';
@@ -171,6 +172,8 @@ export interface InteriorDividerSegment {
   /** Where the wall meets the FLOOR. Equals `x`/`y` when it stands upright. */
   readonly footX: number;
   readonly footY: number;
+  /** Where this wall ends: the passed divider height, or lower for a shortened one. */
+  readonly topZ: number;
 }
 
 /**
@@ -233,8 +236,9 @@ export function interiorDividerSegments(
                 y: midY,
                 rotateZ: Math.atan2(segLen, ov.offsetEnd - ov.offsetStart) * RAD2DEG,
                 leanDeg: ov.rakeDeg ?? 0,
-                footX: x + dividerFootDrift(ov, dividerHeight),
+                footX: x + dividerFootDrift(ov, dividerOverrideHeight(ov, dividerHeight)),
                 footY: midY,
+                topZ: dividerOverrideHeight(ov, dividerHeight),
               };
             })()
           : {
@@ -246,6 +250,7 @@ export function interiorDividerSegments(
               leanDeg: 0,
               footX: xPos,
               footY: midY,
+              topZ: dividerHeight,
             }
       );
     }
@@ -275,7 +280,8 @@ export function interiorDividerSegments(
                 rotateZ: Math.atan2(ov.offsetEnd - ov.offsetStart, segLen) * RAD2DEG,
                 leanDeg: ov.rakeDeg ?? 0,
                 footX: midX,
-                footY: y + dividerFootDrift(ov, dividerHeight),
+                footY: y + dividerFootDrift(ov, dividerOverrideHeight(ov, dividerHeight)),
+                topZ: dividerOverrideHeight(ov, dividerHeight),
               };
             })()
           : {
@@ -287,6 +293,7 @@ export function interiorDividerSegments(
               leanDeg: 0,
               footX: midX,
               footY: yPos,
+              topZ: dividerHeight,
             }
       );
     }

@@ -263,13 +263,12 @@ export function standingFeatureKeepOuts(
       const rad = (seg.rotateZ * Math.PI) / 180;
       const driftX = seg.x - seg.footX;
       const driftY = seg.y - seg.footY;
-      const swept = dividerHeight > 0;
-      const across = swept
-        ? (half * Math.hypot(Math.hypot(driftX, driftY), dividerHeight)) / dividerHeight
-        : half;
+      const h = seg.topZ;
+      const swept = h > 0;
+      const across = swept ? (half * Math.hypot(Math.hypot(driftX, driftY), h)) / h : half;
       const halfX = Math.abs(Math.cos(rad)) * (seg.wallLen / 2) + Math.abs(Math.sin(rad)) * across;
       const halfY = Math.abs(Math.sin(rad)) * (seg.wallLen / 2) + Math.abs(Math.cos(rad)) * across;
-      const at = (z: number): number => (swept ? Math.min(1, Math.max(0, z / dividerHeight)) : 0);
+      const at = (z: number): number => (swept ? Math.min(1, Math.max(0, z / h)) : 0);
       const t0 = at(span.z0);
       const t1 = at(span.z1);
       // Keyed to the FOOT, not the top edge: this keep-out is the floor
