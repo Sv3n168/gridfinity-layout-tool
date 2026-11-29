@@ -47,6 +47,17 @@ describe('DesignerStore - per-divider heights', () => {
     ]);
   });
 
+  it('keeps a height on its divider when a merge renumbers the compartments', () => {
+    const s = useDesignerStore.getState();
+    s.setCompartmentGrid(4, 1);
+    s.setDividerHeights([{ a: 2, b: 3 }], 11);
+    s.mergeCells([0, 1]);
+    // Compartments 2 and 3 are now 1 and 2.
+    expect(overrides()).toEqual([
+      { compartmentA: 1, compartmentB: 2, offsetStart: 0, offsetEnd: 0, heightMm: 11 },
+    ]);
+  });
+
   it('validates the height', () => {
     const config = useDesignerStore.getState().params.compartments;
     const base = { compartmentA: 0, compartmentB: 1, offsetStart: 0, offsetEnd: 0 };

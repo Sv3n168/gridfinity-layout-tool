@@ -6,6 +6,7 @@ import { Hint } from '../panel/shared';
 import { FeatureToggle } from '../panel/FeatureToggle';
 import { useSettingsStore } from '@/core/store/settings';
 import { useDesignerStore } from '@/features/bin-designer/store';
+import { resolveBinFloorMm } from '@/shared/utils/slotMath';
 import { trackEvent } from '@/shared/analytics/posthog/trackEvent';
 import { getCompartmentBounds } from '@/features/bin-designer/utils/compartments';
 import {
@@ -486,11 +487,17 @@ function DividerOwnHeight({
       )?.heightMm
   );
   const setDividerHeights = useDesignerStore((s) => s.setDividerHeights);
-  const full = Math.round(fullHeightMm * 10) / 10;
-  const value = own === undefined ? full : Math.min(own, full);
+  // Stored heights stand on the underside of the floor, like `dividerHeight`; shown from the
+  // cavity floor, as free walls are, so the two read the same.
+  const floor = useDesignerStore((s) => resolveBinFloorMm(s.params));
+  const full = Math.round((fullHeightMm - floor) * 10) / 10;
+  const value = own === undefined ? full : Math.min(Math.round((own - floor) * 10) / 10, full);
   const commit = (pairs: readonly { a: number; b: number }[], mm: number): void => {
     const clamped = Math.min(full, Math.max(MIN_OWN_HEIGHT_MM, mm));
-    setDividerHeights(pairs, clamped >= full ? undefined : Math.round(clamped * 10) / 10);
+    setDividerHeights(
+      pairs,
+      clamped >= full ? undefined : Math.round((clamped + floor) * 100) / 100
+    );
   };
   const self = [{ a: row.compartmentA, b: row.compartmentB }];
   return (

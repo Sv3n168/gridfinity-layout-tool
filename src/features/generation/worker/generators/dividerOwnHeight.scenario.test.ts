@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, beforeAll } from 'vitest';
+import { labelTabInteriorDims } from '@/shared/utils/labelTabPlan';
 import { initBrepjs, getGenerateBin } from './__kernel-tests__/wasmInit';
 import { DEFAULT_BIN_PARAMS } from '@/features/bin-designer/constants';
 import type { BinParams, DividerOverride } from '@/features/bin-designer/types';
@@ -75,7 +76,13 @@ describe('a divider with its own height', () => {
     const secondLoss = vOne - vBoth;
     expect(secondLoss / firstLoss).toBeGreaterThan(0.9);
     expect(secondLoss / firstLoss).toBeLessThan(1.1);
-    expect(firstLoss).toBeGreaterThan(THICKNESS * 30 * 10);
+    const dims = labelTabInteriorDims(params());
+    if (!dims) throw new Error('expected interior dims');
+    // Overrides share the divider prism's frame, so the height cut off is the full prism minus 10.
+    // The fillets where the divider meets the walls shorten with it, adding a few percent.
+    const expected = THICKNESS * dims.innerD * (dims.interiorHeight - 10);
+    expect(firstLoss / expected).toBeGreaterThan(0.99);
+    expect(firstLoss / expected).toBeLessThan(1.07);
   });
 
   it('builds at half-grid widths', () => {

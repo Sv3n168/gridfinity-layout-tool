@@ -303,6 +303,13 @@ export function useDividerTiltSubsection() {
   const applyLeanToAxis = useCallback(
     (row: TiltRow) => {
       setDividerTiltPreview(null);
+      // Rows carry no height; it is read back so the lean leaves each divider's own height alone.
+      const heights = new Map(
+        (compartments.dividerOverrides ?? []).map((o) => [
+          rowKeyOf(o.compartmentA, o.compartmentB),
+          o.heightMm,
+        ])
+      );
       const next = rows.map((other) => {
         const lean = other.axis === row.axis ? row.leanDeg : other.leanDeg;
         const result = other.geometry
@@ -317,12 +324,13 @@ export function useDividerTiltSubsection() {
           offsetStart: result.offsetStart,
           offsetEnd: result.offsetEnd,
           ...(result.rakeDeg !== 0 ? { rakeDeg: result.rakeDeg } : {}),
+          ...(heights.get(other.key) !== undefined ? { heightMm: heights.get(other.key) } : {}),
         };
       });
       setDividerOverrides(next);
       trackEvent('divider_lean_applied_to_axis', { axis: row.axis, lean_deg: row.leanDeg });
     },
-    [rows, setDividerOverrides, setDividerTiltPreview]
+    [rows, compartments.dividerOverrides, setDividerOverrides, setDividerTiltPreview]
   );
 
   // How far this divider can lean, whatever it is leaning right now. Kept apart

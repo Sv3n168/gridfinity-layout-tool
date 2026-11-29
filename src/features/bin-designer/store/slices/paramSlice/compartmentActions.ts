@@ -26,6 +26,7 @@ import {
 } from '@/features/bin-designer/utils/compartments';
 import { validateCompartmentSizes } from '@/features/bin-designer/utils/validation';
 import { pushHistoryEntry } from '@/features/bin-designer/store/helpers';
+import { migrateFreeWalls } from '@/features/bin-designer/utils/freeWalls';
 import type { Set, Get } from './types';
 
 /** Undefined once every slot is null, so the field drops out of persisted JSON. */
@@ -467,11 +468,13 @@ export function createCompartmentActions(set: Set, get: Get) {
     },
 
     setFreeWalls: (walls: readonly FreeWall[]) => {
-      const prev = get().params.freeWalls ?? [];
-      if (JSON.stringify(prev) === JSON.stringify(walls)) return;
+      // The same normalisation as on load, so a dragged or typed value never exceeds the server's bounds.
+      const next = migrateFreeWalls(walls);
+      const prev = get().params.freeWalls;
+      if (JSON.stringify(prev ?? []) === JSON.stringify(next ?? [])) return;
       set((state) => {
         pushHistoryEntry(state);
-        state.params.freeWalls = walls.length > 0 ? walls.map((w) => ({ ...w })) : undefined;
+        state.params.freeWalls = next;
       });
     },
 
