@@ -2332,6 +2332,9 @@ const en: Record<string, string> = {
   'binDesigner.freeWalls.angle': 'Angle (°)',
   'binDesigner.freeWalls.height': 'Height (mm)',
   'binDesigner.freeWalls.thickness': 'Thickness (mm)',
+  'binDesigner.freeWalls.outside':
+    'Some walls reach past the interior of the smaller bin and are cut short.',
+  'binDesigner.freeWalls.fitInside': 'Move walls into the interior',
   'binDesigner.angledDividers.sideView': 'Side',
   'binDesigner.angledDividers.topView': 'Top',
   'binDesigner.angledDividers.fineTune': 'Fine-tune',
@@ -6501,6 +6504,8 @@ const en: Record<string, string> = {
   'binDesigner.compartmentEditor.cellAria': 'Cell {col}, {row}',
   'binDesigner.compartmentEditor.labelsCleared_one': 'Cleared {count} compartment label',
   'binDesigner.compartmentEditor.labelsCleared_other': 'Cleared {count} compartment labels',
+  'binDesigner.compartmentEditor.dividerSettingsCleared':
+    'Divider heights, offsets and leans were reset for the new grid',
   'binDesigner.compartmentEditor.modeLabel': 'Compartment edit mode',
   'binDesigner.compartmentEditor.modeDividers': 'Edit dividers',
   'binDesigner.compartmentEditor.modeLabels': 'Add labels',

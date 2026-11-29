@@ -313,10 +313,20 @@ export function useCompartmentGrid() {
       // Rounded for the same reason as the bento header: the Stepper commits
       // decimals, and a fractional cols/rows builds a cells array shorter than
       // cols * rows.
+      const hadOverrides =
+        (useDesignerStore.getState().params.compartments.dividerOverrides?.length ?? 0) > 0;
       const droppedLabels = setCompartmentGrid(Math.round(newCols), Math.round(newRows));
       if (droppedLabels > 0) {
         addToast({
           message: t('binDesigner.compartmentEditor.labelsCleared', { count: droppedLabels }),
+          type: 'info',
+          duration: 4000,
+        });
+      }
+      // A rejected grid leaves the overrides in place, so only a real reset is reported.
+      if (hadOverrides && !useDesignerStore.getState().params.compartments.dividerOverrides) {
+        addToast({
+          message: t('binDesigner.compartmentEditor.dividerSettingsCleared'),
           type: 'info',
           duration: 4000,
         });

@@ -132,3 +132,37 @@ export function snapFreeWallPoint(
     y: round(Math.min(innerD, Math.max(0, pick(y, ys)))),
   };
 }
+
+const reachesOut = (w: FreeWall, innerW: number, innerD: number): boolean =>
+  Math.max(w.x0, w.x1) > innerW + 0.01 || Math.max(w.y0, w.y1) > innerD + 0.01;
+
+/** Walls a smaller bin left reaching past its interior; the build cuts them short there. */
+export function wallsOutside(walls: readonly FreeWall[], innerW: number, innerD: number): number {
+  return walls.filter((w) => reachesOut(w, innerW, innerD)).length;
+}
+
+/** Ends pulled back into the interior; a wall wholly outside, or with no length left, is dropped. */
+export function fitWallsInside(
+  walls: readonly FreeWall[],
+  innerW: number,
+  innerD: number
+): FreeWall[] {
+  const out: FreeWall[] = [];
+  for (const w of walls) {
+    if (!reachesOut(w, innerW, innerD)) {
+      out.push(w);
+      continue;
+    }
+    // Wholly past the interior it would only end up lying along the outer wall.
+    if (Math.min(w.x0, w.x1) >= innerW || Math.min(w.y0, w.y1) >= innerD) continue;
+    const fit = {
+      ...w,
+      x0: round(Math.min(w.x0, innerW)),
+      x1: round(Math.min(w.x1, innerW)),
+      y0: round(Math.min(w.y0, innerD)),
+      y1: round(Math.min(w.y1, innerD)),
+    };
+    if (Math.hypot(fit.x1 - fit.x0, fit.y1 - fit.y0) >= 1) out.push(fit);
+  }
+  return out;
+}

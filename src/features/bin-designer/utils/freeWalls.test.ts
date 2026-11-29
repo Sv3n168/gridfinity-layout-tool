@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
+  fitWallsInside,
+  wallsOutside,
   defaultFreeWall,
   freeWallAngleDeg,
   freeWallLength,
@@ -44,5 +46,33 @@ describe('free walls', () => {
     expect(snapFreeWallPoint(12.2, 6.2, 80, 40, [other], 2)).toEqual({ x: 13, y: 7 });
     expect(snapFreeWallPoint(30.4, 10.6, 80, 40, [], 0.1)).toEqual({ x: 30, y: 11 });
     expect(snapFreeWallPoint(-4, 50, 80, 40, [], 2)).toEqual({ x: 0, y: 40 });
+  });
+});
+
+describe('walls left outside a smaller bin', () => {
+  const wall = (x0: number, y0: number, x1: number, y1: number) => ({
+    id: `w${String(x0)}${String(y0)}`,
+    x0,
+    y0,
+    x1,
+    y1,
+    heightMm: 20,
+    thicknessMm: 1.2,
+  });
+
+  it('counts the walls that reach past the interior', () => {
+    expect(wallsOutside([wall(0, 10, 80, 10), wall(10, 0, 10, 40)], 60, 40)).toBe(1);
+    expect(wallsOutside([wall(0, 10, 60, 10)], 60, 40)).toBe(0);
+  });
+
+  it('pulls their ends back in and drops a wall with nothing left', () => {
+    const fitted = fitWallsInside(
+      [wall(0, 10, 80, 10), wall(70, 0, 70, 40), wall(5, 5, 5, 30)],
+      60,
+      40
+    );
+    expect(fitted).toEqual(
+      [wall(0, 10, 60, 10), wall(5, 5, 5, 30)].map((w, i) => (i === 0 ? { ...w, id: 'w010' } : w))
+    );
   });
 });

@@ -11,9 +11,11 @@ import { resolveBinFloorMm } from '@/shared/utils/slotMath';
 import {
   FREE_WALL_LIMITS,
   defaultFreeWall,
+  fitWallsInside,
   freeWallAngleDeg,
   freeWallLength,
   snapFreeWallPoint,
+  wallsOutside,
   withLengthAndAngle,
 } from '@/features/bin-designer/utils/freeWalls';
 import { Hint, SubHeader } from '../../panel/shared';
@@ -133,6 +135,21 @@ export function FreeWallsSection() {
     <section className="mt-3 flex flex-col gap-2 border-t border-stroke-subtle/40 pt-3">
       <SubHeader>{t('binDesigner.freeWalls.title')}</SubHeader>
       <Hint info={t('binDesigner.freeWalls.hintDetail')}>{t('binDesigner.freeWalls.hint')}</Hint>
+      {wallsOutside(walls, innerW, innerD) > 0 && (
+        <div className="flex flex-col items-start gap-1">
+          <p role="status" className="text-label text-warning">
+            {t('binDesigner.freeWalls.outside')}
+          </p>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => commit(fitWallsInside(walls, innerW, innerD))}
+            className="px-0 py-0 text-label font-medium text-accent hover:bg-transparent hover:text-accent/80"
+          >
+            {t('binDesigner.freeWalls.fitInside')}
+          </Button>
+        </div>
+      )}
 
       {walls.length > 0 && (
         <svg
