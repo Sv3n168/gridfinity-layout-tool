@@ -157,6 +157,8 @@
   "baseplate.errorRetryHint": "Försök ladda om sidan. Om problemet kvarstår, prova en annan webbläsare.",
   "baseplate.export.dedupSuccess": "Bottenplatta exporterad ({unique} unika delar, {total} totalt)",
   "baseplate.export.enableSplit": "Dela i delar",
+  "baseplate.laser.button": "Laserskärning",
+  "baseplate.laser.title": "Skär ut den här bottenplattan ur skivmaterial med laser: ett styrgaller och, med magneter, ett lager öglor",
   "baseplate.export.splitBanner": "Bottenplattan överskrider {size}mm utskriftsbädd — exporteras som {count} delar i en ZIP med utskriftsguide.",
   "baseplate.export.bedLoads_one": "Skrivs ut på {count} bäddladdning.",
   "baseplate.export.bedLoads_other": "Skrivs ut på {count} bäddladdningar.",

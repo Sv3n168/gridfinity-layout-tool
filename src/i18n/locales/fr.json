@@ -157,6 +157,8 @@
   "baseplate.errorRetryHint": "Essayez de rafraîchir la page. Si le problème persiste, essayez un autre navigateur.",
   "baseplate.export.dedupSuccess": "Plaque de base exportée ({unique} pièces uniques, {total} total)",
   "baseplate.export.enableSplit": "Diviser en pièces",
+  "baseplate.laser.button": "Découpe laser",
+  "baseplate.laser.title": "Découpez cette plaque de base au laser dans un matériau en feuille : une grille de guidage et, avec aimants, une couche d’œillets",
   "baseplate.export.splitBanner": "La plaque de base dépasse le plateau d'impression de {size}mm — sera exportée en {count} pièces dans un ZIP avec guide d'impression.",
   "baseplate.export.bedLoads_one": "Imprimé en {count} plateau.",
   "baseplate.export.bedLoads_other": "Imprimé en {count} plateaux.",

@@ -1952,6 +1952,8 @@ const en: Record<string, string> = {
   'baseplate.export.bedLoads_one': 'Prints in {count} build-plate load.',
   'baseplate.export.bedLoads_other': 'Prints in {count} build-plate loads.',
   'baseplate.export.enableSplit': 'Split into pieces',
+  'baseplate.laser.button': 'Laser cut',
+  'baseplate.laser.title': 'Cut this baseplate from sheet material on a laser: a guide grid and, with magnets, a layer of eyes',
   'baseplate.export.threeDModel': '3D model',
   'baseplate.export.threeDModelDescription': 'Export a printable baseplate model',
   'baseplate.export.dedupSuccess': 'Baseplate exported ({unique} unique pieces, {total} total)',

@@ -163,6 +163,8 @@
   "baseplate.errorRetryHint": "Спробуйте оновити сторінку. Якщо проблема не зникне, спробуйте інший браузер.",
   "baseplate.export.dedupSuccess": "Базову плиту експортовано (унікальних частин: {unique}, усього: {total})",
   "baseplate.export.enableSplit": "Розділити на частини",
+  "baseplate.laser.button": "Лазерне різання",
+  "baseplate.laser.title": "Виріжте цю базову плиту лазером з листового матеріалу: напрямна сітка і, з магнітами, шар вушок",
   "baseplate.export.splitBanner": "Базова плита перевищує друкарський стіл {size}мм — експортуватиметься як {count} частин у ZIP із посібником із друку.",
   "baseplate.export.bedLoads_one": "Друкується за {count} завантаження столу.",
   "baseplate.export.bedLoads_few": "Друкується за {count} завантаження столу.",

@@ -157,6 +157,8 @@
   "baseplate.errorRetryHint": "Prøv å laste siden på nytt. Hvis problemet vedvarer, prøv en annen nettleser.",
   "baseplate.export.dedupSuccess": "Bunnplate eksportert ({unique} unike deler, {total} totalt)",
   "baseplate.export.enableSplit": "Del opp i biter",
+  "baseplate.laser.button": "Laserskjæring",
+  "baseplate.laser.title": "Skjær denne bunnplaten av platemateriale med laser: et føringsgitter og, med magneter, et lag med øyer",
   "baseplate.export.splitBanner": "Bunnplaten overskrider {size}mm printflate — eksporteres som {count} deler i en ZIP med utskriftsguide.",
   "baseplate.export.bedLoads_one": "Skrives ut på {count} platelasting.",
   "baseplate.export.bedLoads_other": "Skrives ut på {count} platelastinger.",

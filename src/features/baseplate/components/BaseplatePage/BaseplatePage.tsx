@@ -33,6 +33,7 @@ import { useBaseplateLibraryInit } from '../../hooks/useBaseplateLibraryInit';
 import { useBaseplateAutoSave } from '../../hooks/useBaseplateAutoSave';
 import { useBaseplateExport } from '../../hooks/useBaseplateExport';
 import { BaseplateSelector } from '../BaseplateSelector';
+import { LaserCutButton } from '../LaserCutButton/LaserCutButton';
 import { useBaseplatePageStore } from '../../store/baseplatePageStore';
 import { generateBaseplateFileName, toNamingParams } from '../../utils/fileNaming';
 import { buildFullParams } from '../../utils/buildFullParams';
@@ -325,6 +326,7 @@ export function BaseplatePage() {
             )}
             <span className="hidden lg:inline">{t('common.export')}</span>
           </Button>
+          <LaserCutButton compact={isMobile} />
         </div>
 
         <div className="flex items-center gap-1 flex-shrink-0">
