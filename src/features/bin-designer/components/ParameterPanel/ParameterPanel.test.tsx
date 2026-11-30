@@ -1,7 +1,8 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ParameterPanel } from './ParameterPanel';
 import { saveViewMode } from './binViewModeStorage';
+import { useBinExampleGalleryStore } from '@/core/store/binExampleGallery';
 import { useDesignerStore } from '../../store';
 import { DEFAULT_BIN_PARAMS, DEFAULT_UI_STATE, DESIGNER_CONSTRAINTS } from '../../constants';
 
@@ -349,6 +350,24 @@ describe('ParameterPanel', () => {
         expect(screen.getByLabelText('Columns')).toBeInTheDocument();
         expect(screen.getByLabelText('Rows')).toBeInTheDocument();
       });
+    });
+  });
+});
+
+describe('ParameterPanel gallery entry in the PrintForge hub', () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute('data-pf-hub');
+    useBinExampleGalleryStore.setState({ isOpen: false, requestedTab: null });
+  });
+
+  it('opens the bundled examples, since the private server has no community', () => {
+    document.documentElement.setAttribute('data-pf-hub', 'gridfinity');
+    render(<ParameterPanel />);
+    expect(screen.queryByText('Community designs')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('Examples'));
+    expect(useBinExampleGalleryStore.getState()).toMatchObject({
+      isOpen: true,
+      requestedTab: 'examples',
     });
   });
 });
