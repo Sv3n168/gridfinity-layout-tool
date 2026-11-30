@@ -5,6 +5,7 @@ import { useTranslation } from '@/i18n';
 import { useToastStore } from '@/core/store/toast';
 import { trackEvent } from '@/shared/analytics/posthog';
 import { DocsLink } from '@/shared/components/DocsLink';
+import { isInHub } from '@/shared/hub/isInHub';
 import { LanguageSelector } from '@/shared/components/LanguageSelector';
 import { GITHUB_ICON_PATH, ICON_PATHS, REDDIT_ICON_PATH } from '@/shared/constants/iconPaths';
 import {
@@ -54,7 +55,7 @@ export interface HeaderSupportLinksProps {
   leadingItems?: ReactNode;
 }
 
-export function HeaderSupportLinks({
+function HeaderSupportLinksStandalone({
   compact = false,
   showLanguage = true,
   leadingItems,
@@ -297,9 +298,78 @@ export function HeaderSupportLinks({
         title={t('header.supportOnKofi')}
         aria-label={t('header.supportOnKofi')}
       >
-        <img src={`${import.meta.env.BASE_URL}kofi-cup.png`} alt="" aria-hidden="true" className="kofi-cup-wiggle h-4 w-auto" />
+        <img
+          src={`${import.meta.env.BASE_URL}kofi-cup.png`}
+          alt=""
+          aria-hidden="true"
+          className="kofi-cup-wiggle h-4 w-auto"
+        />
         <span className="hidden xl:inline">{t('header.supportOnKofi')}</span>
       </Button>
     </>
   );
+}
+
+/**
+ * Inside the PrintForge hub only Help and Settings stay: the hub owns the
+ * language, and the external links and Ko-fi belong to the public site.
+ */
+function HubSupportMenu({ leadingItems }: Pick<HeaderSupportLinksProps, 'leadingItems'>) {
+  const t = useTranslation();
+  const ref = useRef<HTMLButtonElement>(null);
+  const [menu, setMenu] = useState<{ open: boolean; position: { x: number; y: number } }>({
+    open: false,
+    position: { x: 0, y: 0 },
+  });
+  const toggle = (): void => {
+    const rect = ref.current?.getBoundingClientRect();
+    setMenu((previous) =>
+      previous.open
+        ? { ...previous, open: false }
+        : { open: true, position: { x: rect?.right ?? 0, y: (rect?.bottom ?? 0) + 4 } }
+    );
+  };
+  return (
+    <>
+      <IconButton
+        ref={ref}
+        size="sm"
+        aria-label={t('header.moreLinks')}
+        aria-haspopup="menu"
+        aria-expanded={menu.open}
+        title={t('header.moreLinks')}
+        onClick={toggle}
+      >
+        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          {ICON_PATHS.dotsHorizontal.map((d) => (
+            <path key={d} strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={d} />
+          ))}
+        </svg>
+      </IconButton>
+      <Menu.Root
+        open={menu.open}
+        onClose={() => setMenu((previous) => ({ ...previous, open: false }))}
+        position={menu.position}
+        align="end"
+      >
+        {leadingItems && (
+          <>
+            {leadingItems}
+            <Menu.Divider />
+          </>
+        )}
+        <Menu.Item onClick={() => window.dispatchEvent(new Event('open-help-modal'))}>
+          {t('header.helpAndShortcuts')}
+        </Menu.Item>
+        <Menu.Item onClick={() => window.dispatchEvent(new CustomEvent('open-settings-modal'))}>
+          {t('sidebar.settings')}
+        </Menu.Item>
+      </Menu.Root>
+    </>
+  );
+}
+
+export function HeaderSupportLinks(props: HeaderSupportLinksProps = {}) {
+  if (isInHub()) return <HubSupportMenu leadingItems={props.leadingItems} />;
+  return <HeaderSupportLinksStandalone {...props} />;
 }

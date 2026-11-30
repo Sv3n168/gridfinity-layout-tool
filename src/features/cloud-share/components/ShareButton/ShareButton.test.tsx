@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent } from '@testing-library/react';
 import { ShareButton } from './ShareButton';
 import { createTestLayout, resetAllStores } from '@/test/testUtils';
@@ -115,5 +115,15 @@ describe('ShareButton', () => {
 
     render(<ShareButton />);
     expect(screen.getByRole('button', { name: 'share.button.manageShare' })).toBeInTheDocument();
+  });
+});
+
+describe('ShareButton in the PrintForge hub', () => {
+  afterEach(() => document.documentElement.removeAttribute('data-pf-hub'));
+
+  it('renders nothing, the private server has no cloud share', () => {
+    document.documentElement.setAttribute('data-pf-hub', 'gridfinity');
+    const { container } = render(<ShareButton />);
+    expect(container).toBeEmptyDOMElement();
   });
 });

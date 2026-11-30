@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/design-system';
 import { useTranslation } from '@/i18n';
 import { deliverExport } from '@/shared/exportDestination/deliverExport';
+import { isInHub } from '@/shared/hub/isInHub';
 
 /** Inside the PrintForge hub the laser page lives there; standalone, the plan downloads as SVG. */
 const fileBase = (name: string): string =>
@@ -10,14 +11,11 @@ const fileBase = (name: string): string =>
     .replace(/[^\p{L}\p{N}_-]+/gu, '-')
     .replace(/^-+|-+$/g, '') || 'baseplate';
 
-const inHub = (): boolean =>
-  typeof document !== 'undefined' && document.documentElement.hasAttribute('data-pf-hub');
-
 export function LaserCutButton({ compact = false }: { readonly compact?: boolean }) {
   const t = useTranslation();
   const [busy, setBusy] = useState(false);
   const run = async (): Promise<void> => {
-    if (inHub()) {
+    if (isInHub()) {
       window.dispatchEvent(
         new CustomEvent('pf:hub-route', { detail: { path: '/laser-grundplatte' } })
       );

@@ -222,3 +222,19 @@ describe('HeaderSupportLinks', () => {
     });
   });
 });
+
+describe('HeaderSupportLinks in the PrintForge hub', () => {
+  afterEach(() => document.documentElement.removeAttribute('data-pf-hub'));
+
+  it('keeps only Help and Settings behind the overflow menu', () => {
+    document.documentElement.setAttribute('data-pf-hub', 'gridfinity');
+    render(<HeaderSupportLinks />);
+    expect(screen.queryByTestId('language-selector')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('header.sendFeedback')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('header.moreLinks'));
+    expect(screen.getByText('header.helpAndShortcuts')).toBeInTheDocument();
+    expect(screen.getByText('sidebar.settings')).toBeInTheDocument();
+    expect(screen.queryByText('header.docs')).not.toBeInTheDocument();
+    expect(screen.queryByText('common.redditCommunity')).not.toBeInTheDocument();
+  });
+});

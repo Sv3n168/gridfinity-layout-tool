@@ -264,3 +264,13 @@ describe('UserDock', () => {
     expect(labelled?.getAttribute('aria-label')).toContain('Syncing');
   });
 });
+
+describe('UserDock in the PrintForge hub', () => {
+  afterEach(() => document.documentElement.removeAttribute('data-pf-hub'));
+
+  it('renders nothing, the hub has its own sign-in', () => {
+    document.documentElement.setAttribute('data-pf-hub', 'gridfinity');
+    const { container } = render(<UserDock />);
+    expect(container).toBeEmptyDOMElement();
+  });
+});
