@@ -2,6 +2,7 @@ import { useTranslation } from '@/i18n';
 import { HeaderSupportLinks } from '@/shared/components/HeaderSupportLinks';
 import { ToolSwitcher } from '@/shared/components/ToolSwitcher';
 import { useResponsive } from '@/shared/hooks';
+import { isInHub } from '@/shared/hub/isInHub';
 import { useLabelsWorkspace } from '../../hooks/useLabelsWorkspace';
 import { LabelListEditor } from '../LabelListEditor';
 import { LabelPrinterSettings } from '../LabelPrinterSettings';
@@ -11,20 +12,27 @@ export function LabelsPage() {
   const t = useTranslation();
   const { isMobile } = useResponsive();
   const workspace = useLabelsWorkspace();
+  // The hub's own header switches tools, so here the bar would hold only the menu.
+  const hub = isInHub();
 
   return (
     <div className="flex h-dvh flex-col bg-surface text-content">
-      <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-stroke-subtle bg-surface-secondary px-3 md:px-4">
-        <ToolSwitcher compact={isMobile} iconOnly={isMobile} />
-        <div className="flex items-center gap-1">
-          <HeaderSupportLinks compact={isMobile} />
-        </div>
-      </header>
+      {!hub && (
+        <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-stroke-subtle bg-surface-secondary px-3 md:px-4">
+          <ToolSwitcher compact={isMobile} iconOnly={isMobile} />
+          <div className="flex items-center gap-1">
+            <HeaderSupportLinks compact={isMobile} />
+          </div>
+        </header>
+      )}
 
-      <div className="shrink-0 border-b border-stroke-subtle px-3 py-3 md:px-4">
-        {/* h2: App renders the route-aware h1 for every surface. */}
-        <h2 className="text-base font-semibold">{t('labels.title')}</h2>
-        <p className="text-sm text-content-secondary">{t('labels.page.intro')}</p>
+      <div className="flex shrink-0 items-start justify-between gap-3 border-b border-stroke-subtle px-3 py-3 md:px-4">
+        <div className="min-w-0">
+          {/* h2: App renders the route-aware h1 for every surface. */}
+          <h2 className="text-base font-semibold">{t('labels.title')}</h2>
+          <p className="text-sm text-content-secondary">{t('labels.page.intro')}</p>
+        </div>
+        {hub && <HeaderSupportLinks compact={isMobile} />}
       </div>
 
       <main className="flex min-h-0 flex-1 max-md:flex-col max-md:overflow-y-auto">

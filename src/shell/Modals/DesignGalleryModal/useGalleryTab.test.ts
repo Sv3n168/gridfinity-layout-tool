@@ -91,4 +91,18 @@ describe('useGalleryTab', () => {
       expect(result.current.activeTab).toBe('examples');
     });
   });
+
+  it('stays on the examples in the hub, whatever was requested or stored', () => {
+    document.documentElement.setAttribute('data-pf-hub', 'gridfinity');
+    try {
+      localStorage.setItem(TAB_KEY, 'community');
+      useBinExampleGalleryStore.setState({ requestedTab: 'community' });
+      const { result } = renderHook(() => useGalleryTab());
+      expect(result.current.activeTab).toBe('examples');
+      act(() => result.current.setActiveTab('community'));
+      expect(result.current.activeTab).toBe('examples');
+    } finally {
+      document.documentElement.removeAttribute('data-pf-hub');
+    }
+  });
 });

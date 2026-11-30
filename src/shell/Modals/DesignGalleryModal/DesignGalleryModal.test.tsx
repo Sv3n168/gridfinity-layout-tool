@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { useGapFitStore } from '@/core/store/gapFit';
 import { gridUnits, heightUnits, layerId } from '@/core/types';
@@ -132,5 +132,27 @@ describe('DesignGalleryModal', () => {
 
     fireEvent.click(await screen.findByTestId('examples-content'));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  describe('in the hub', () => {
+    beforeEach(() => document.documentElement.setAttribute('data-pf-hub', 'gridfinity'));
+    afterEach(() => document.documentElement.removeAttribute('data-pf-hub'));
+
+    it('shows only the examples, with no tab bar, even for a stored community tab', async () => {
+      localStorage.setItem('gridfinity-design-gallery-tab-v1', 'community');
+      render(<DesignGalleryModal onClose={vi.fn()} />);
+
+      expect(await screen.findByTestId('examples-content')).toBeInTheDocument();
+      expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('community-content')).not.toBeInTheDocument();
+    });
+
+    it('a fits-gap open stays on the examples', async () => {
+      setGapConstraint();
+      render(<DesignGalleryModal onClose={vi.fn()} />);
+
+      expect(await screen.findByTestId('examples-content')).toBeInTheDocument();
+      expect(screen.queryByTestId('community-content')).not.toBeInTheDocument();
+    });
   });
 });
