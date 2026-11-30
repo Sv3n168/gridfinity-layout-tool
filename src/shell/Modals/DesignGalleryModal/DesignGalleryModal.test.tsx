@@ -143,6 +143,7 @@ describe('DesignGalleryModal', () => {
       render(<DesignGalleryModal onClose={vi.fn()} />);
 
       expect(await screen.findByTestId('examples-content')).toBeInTheDocument();
+      expect(screen.getByRole('dialog', { name: 'Examples' })).toBeInTheDocument();
       expect(screen.queryByRole('tab')).not.toBeInTheDocument();
       expect(screen.queryByTestId('community-content')).not.toBeInTheDocument();
     });

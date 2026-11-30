@@ -80,7 +80,7 @@ export function DesignGalleryModal({ onClose }: DesignGalleryModalProps) {
             chrome before the first card, and this dialog has a fixed height,
             so that came straight out of the gallery body. */}
         <Dialog.Header
-          title={t('binExamples.gallery.title')}
+          title={t(hub ? 'binExamples.gallery.tabs.examples' : 'binExamples.gallery.title')}
           bordered
           density="compact"
           closeAriaLabel={t('common.close')}
