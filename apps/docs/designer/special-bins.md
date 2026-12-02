@@ -57,7 +57,7 @@ Rather not start from scratch? The gallery has a [knife block example](./save-an
 
 ## Make a slanted bin
 
-A **slanted bin** leans toward one side, while its base stays flat on the grid. Tall items such as pens then fit in a shallow drawer. <Ui k="binDesigner.slant.title" /> carries an <Ui k="settings.experimental" /> label.
+A **slanted bin** leans toward one side, while its base stays flat on the grid. Tall items such as pens then fit in a shallow drawer.
 
 1. Open the <Ui k="binDesigner.group.shape" /> group and turn on <Ui k="binDesigner.slant.title" />. The bin leans 45° toward the back.
 2. Set the <Ui k="binDesigner.slant.angle" />, from 1° to 60°.
@@ -71,17 +71,11 @@ A slanted bin has no [stacking lip](./stacking) and no lid, and the Layout Tool 
 
 <Screenshot id="designer-special-bins-slant" alt="Turning on Slant shows the angle, the side picker and the End support switch. The angle steps down from 45 to 30 degrees and End support turns on. Then the side view shows the bin leaning toward the back, onto its wedge." spec="Bin designer, 1 x 2 x 6 bin, Shape group open. In close-up, turn on Slant, step the angle to 30 degrees and turn on End support. Then show the bin from the side." />
 
-## Add a sliding tray (Labs)
+## Add a sliding tray
 
 A **sliding tray** is a shallow tray that rides on a rail inside or on top of a bin. Small parts ride in the tray, and you push it aside to reach what's under it. The rail runs along the front and back walls, so the tray slides from side to side.
 
-The sliding tray is a Labs feature, so it's off by default. [Turn on a Labs feature](../settings/labs#turn-on-a-labs-feature) shows how to turn it on.
-
-::: warning
-Expect changes to a tray design. Labs marks the sliding tray as unfinished, and the rail and tray shapes can still change. A saved design with a tray may not open the same way later. See [Labs](../settings/labs).
-:::
-
-With the feature on, the <Ui k="binDesigner.group.interior" /> group shows a <Ui k="binDesigner.slideTray.title" /> section.
+The <Ui k="binDesigner.group.interior" /> group shows a <Ui k="binDesigner.slideTray.title" /> section. Print the fit sample below before a full tray, so the clearance suits your printer.
 
 | Setting                                    | What it does                                                                                                                                                                                                                                |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -90,7 +84,7 @@ With the feature on, the <Ui k="binDesigner.group.interior" /> group shows a <Ui
 | <Ui k="binDesigner.slideTray.railDrop" />  | Lowers the rail below the rim. If the tray stands above the rim, the panel tells you to increase the drop.                                                                                                                                  |
 | <Ui k="binDesigner.slideTray.clearance" /> | Sets the gap between tray and rail. It starts at 0.25 mm.                                                                                                                                                                                   |
 
-<Screenshot id="designer-special-bins-sliding-tray" alt="With the Labs feature on, turning on Sliding tray in the Interior group shows Inside bin, Over the rim, Tray width and Tray height. The preview shows the tray above the bin, with its rails inside the bin." spec="Labs flag sliding_tray on. Bin designer, bin 2 x 2 x 6. In close-up, turn on Sliding tray, then show the bin and the tray in the preview." />
+<Screenshot id="designer-special-bins-sliding-tray" alt="Turning on Sliding tray in the Interior group shows Inside bin, Over the rim, Tray width and Tray height. The preview shows the tray above the bin, with its rails inside the bin." spec="Bin designer, bin 2 x 2 x 6. In close-up, turn on Sliding tray, then show the bin and the tray in the preview." />
 
 Not sure about the clearance? Click <Ui k="binDesigner.slideTray.fitSample.button" /> for a small test part. It has five rail stubs from 0.15 mm to 0.35 mm of clearance and one tray stub. The first rail that the stub slides in freely gives your clearance.
 

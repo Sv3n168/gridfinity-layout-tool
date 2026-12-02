@@ -82,6 +82,15 @@ export function IconConnectorDovetailKey() {
 }
 
 /** Snap clip: side view — two barbed legs joined by a top bridge with a central flex slot. */
+export function IconConnectorDowel() {
+  return (
+    <svg {...svgProps}>
+      <path d="M4 10H15V22H4Z M17 10H28V22H17Z" {...solid} />
+      <path d="M9 14.5L11 13.3H21L23 14.5V17.5L21 18.7H11L9 17.5Z" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function IconConnectorSnapClip() {
   return (
     <svg {...svgProps}>

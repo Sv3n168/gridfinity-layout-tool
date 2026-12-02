@@ -188,6 +188,7 @@ export function selectGenerationTriggers(state: LayoutState) {
     paddingBack: bp.paddingBack,
     connectorNubs: bp.connectorNubs,
     connectorStyle: bp.connectorStyle,
+    connectorDowelShape: bp.connectorStyle === 'dowel' ? bp.connectorDowelShape : undefined,
     // All-edge slots add grooves to the exterior edges and change which pieces
     // dedupe, so it must re-trigger BREP — but `buildFullParams` drops it unless
     // connectors are on with a both-female style, so fold it out otherwise

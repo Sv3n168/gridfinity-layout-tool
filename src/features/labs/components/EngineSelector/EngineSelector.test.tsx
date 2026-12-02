@@ -102,9 +102,9 @@ describe('EngineSelector', () => {
     expect(toasts[0]?.message).toBe('labs.engine.reloadToast');
   });
 
-  it('shows the experimental warning when BrepKit is selected', () => {
+  it('tells a BrepKit user to reload and how to go back', () => {
     setBrepkitEnabled(true);
     render(<EngineSelector />);
-    expect(screen.getByText(/still in development/i)).toBeInTheDocument();
+    expect(screen.getByText(/switch back to the default engine/i)).toBeInTheDocument();
   });
 });

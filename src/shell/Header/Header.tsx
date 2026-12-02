@@ -13,7 +13,6 @@ import { ShareModal } from '@/features/cloud-share/components/ShareModal';
 import { ToolSwitcher } from '@/shared/components/ToolSwitcher';
 import { LayoutQuickSwitch } from '@/features/layout-library';
 import { PlacePath } from '@/features/places/components/PlacePath';
-import { useFeatureFlag } from '@/shared/hooks/useFeatureFlag';
 import { trackEvent } from '@/shared/analytics/posthog';
 import { HeaderSupportLinks } from '@/shared/components/HeaderSupportLinks';
 import { useTranslation } from '@/i18n';
@@ -53,7 +52,7 @@ interface HeaderProps {
 export function Header({ saveStatus }: HeaderProps) {
   const t = useTranslation();
   const { isTablet } = useResponsive();
-  const showPlacePath = useFeatureFlag('places') && !isTablet;
+  const showPlacePath = !isTablet;
   const { isCollaborative } = useCollabMode();
 
   const layout = useLayoutStore((state) => state.layout);

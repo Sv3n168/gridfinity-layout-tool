@@ -59,6 +59,7 @@ function makeBinLinkingMock(): ReturnType<typeof useBinLinking> {
     executeSyncFromDesign: vi.fn(),
     navigateToCreateDesign: vi.fn(),
     matchDesignEdgesToDrawer: vi.fn(),
+    makeUniqueDesign: vi.fn(),
   };
 }
 

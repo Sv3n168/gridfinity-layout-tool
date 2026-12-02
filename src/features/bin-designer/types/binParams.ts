@@ -3,7 +3,7 @@ import type { MeshAssetEntry } from '@/shared/generation/meshAsset';
 import type { CellMask } from '@/shared/utils/cellMask';
 import type { BaseConfig, BinStyle } from './base';
 import type { SlotConfig, DividerPieceConfig } from './dividers';
-import type { CompartmentConfig, ScoopConfig } from './compartments';
+import type { CompartmentConfig, FreeWall, ScoopConfig } from './compartments';
 import type { LabelTabConfig } from './labelTabs';
 import type { HandleConfig } from './handles';
 import type { PullTabConfig } from './pullTab';
@@ -186,6 +186,8 @@ export interface BinParams {
   readonly extraWallHeightMm?: number;
   /** See {@link SlantConfig}. Ignored while `slantBlocker` reports a conflict. */
   readonly slant?: SlantConfig;
+  /** Walls placed anywhere in the interior, on top of the compartment grid. */
+  readonly freeWalls?: FreeWall[];
 }
 
 // Insert Types

@@ -1028,7 +1028,6 @@ const en: Record<string, string> = {
   'settings.labsCheckBack': 'Check back soon — new features are always in the works!',
   'settings.privacyPolicy': 'Privacy Policy',
   'settings.termsOfService': 'Terms of Service',
-  'settings.experimental': 'Experimental',
   'settings.drawerDimensions': 'Drawer dimensions',
   'settings.gridSettings': 'Grid settings',
 
@@ -1953,6 +1952,8 @@ const en: Record<string, string> = {
   'baseplate.export.bedLoads_one': 'Prints in {count} build-plate load.',
   'baseplate.export.bedLoads_other': 'Prints in {count} build-plate loads.',
   'baseplate.export.enableSplit': 'Split into pieces',
+  'baseplate.laser.button': 'Laser cut',
+  'baseplate.laser.title': 'Cut this baseplate from sheet material on a laser: a guide grid and, with magnets, a layer of eyes',
   'baseplate.export.threeDModel': '3D model',
   'baseplate.export.threeDModelDescription': 'Export a printable baseplate model',
   'baseplate.export.dedupSuccess': 'Baseplate exported ({unique} unique pieces, {total} total)',
@@ -2316,6 +2317,26 @@ const en: Record<string, string> = {
   'binDesigner.angledDividers.betweenHorizontal': 'Between Comp {a} (front) and Comp {b} (back)',
   'binDesigner.angledDividers.angleLabel': 'Angle',
   'binDesigner.angledDividers.shiftLabel': 'Shift',
+  'binDesigner.dividerOwnHeight.label': 'Height of this divider',
+  'binDesigner.dividerOwnHeight.hint': 'Up to {mm} mm, the height of all dividers',
+  'binDesigner.dividerOwnHeight.applyAll': 'Apply to all dividers',
+  'binDesigner.freeWalls.title': 'Free walls',
+  'binDesigner.freeWalls.hint': 'Place walls anywhere: drag them or type the sizes.',
+  'binDesigner.freeWalls.hintDetail':
+    'Ends snap to the walls, the centre lines, other walls and whole millimetres; hold Alt to place freely. Free walls only divide space: scoops, floor raises and labels still follow the compartment grid.',
+  'binDesigner.freeWalls.planLabel': 'Top view of the free walls',
+  'binDesigner.freeWalls.wallN': 'Wall {n}',
+  'binDesigner.freeWalls.add': 'Add wall',
+  'binDesigner.freeWalls.remove': 'Delete wall',
+  'binDesigner.freeWalls.startX': 'Start X (mm)',
+  'binDesigner.freeWalls.startY': 'Start Y (mm)',
+  'binDesigner.freeWalls.length': 'Length (mm)',
+  'binDesigner.freeWalls.angle': 'Angle (°)',
+  'binDesigner.freeWalls.height': 'Height (mm)',
+  'binDesigner.freeWalls.thickness': 'Thickness (mm)',
+  'binDesigner.freeWalls.outside':
+    'Some walls reach past the interior of the smaller bin and are cut short.',
+  'binDesigner.freeWalls.fitInside': 'Move walls into the interior',
   'binDesigner.angledDividers.sideView': 'Side',
   'binDesigner.angledDividers.topView': 'Top',
   'binDesigner.angledDividers.fineTune': 'Fine-tune',
@@ -3769,6 +3790,7 @@ const en: Record<string, string> = {
   'binDesigner.cutouts.stlImport.overBudget':
     'This mesh would exceed the design’s triangle limit. Remove a mesh imprint first.',
   'binDesigner.cutouts.stlImport.place': 'Place in bin',
+  'binDesigner.cutouts.stlImport.fitBin': 'Fit the bin to the part ({size})',
   'binDesigner.importBin.title': 'Import STL as bin',
   'binDesigner.importBin.widthUnits': 'Width (units)',
   'binDesigner.importBin.depthUnits': 'Depth (units)',
@@ -5059,6 +5081,18 @@ const en: Record<string, string> = {
   'baseplate.connectorDesc.puzzle': 'Locks pieces together',
   'baseplate.connectorDesc.dovetailKey': 'Separate locking key',
   'baseplate.connectorDesc.snapClip': 'Snap-in seam clip',
+  'baseplate.connectorStyle.dowel': 'Dowel',
+  'baseplate.connectorDesc.dowel': 'Pins in drilled holes',
+  'baseplate.connectors.dowelTooThin':
+    'This plate has no room for dowel holes. Turn on magnets or a solid floor.',
+  'baseplate.dowel.shape': 'Pin shape',
+  'baseplate.dowel.auto': 'Automatic',
+  'baseplate.dowel.hexagon': 'Hexagon',
+  'baseplate.dowel.circle': 'Round',
+  'baseplate.dowel.square': 'Square',
+  'baseplate.dowel.triangle': 'Triangle',
+  'baseplate.dowel.filament': '1.75 mm filament',
+  'baseplate.dowel.summary': '{size} mm thick, {length} mm long',
   'baseplate.connectorFit.label': 'Tolerance',
   'baseplate.connectorFit.info':
     'Adjusts the connector gap (mm) to tune fit for your printer and filament. Higher = looser, lower = tighter.',
@@ -5185,11 +5219,6 @@ const en: Record<string, string> = {
   'labs.earlyAccess': 'Early access',
   'labs.enabled': 'On',
   'labs.featureToggle': 'Turn {name} {status}',
-
-  // Labs — Experimental Kernel Badge
-  'labs.experimentalKernel.title': 'Alternative 3D engine active',
-  'labs.experimentalKernel.warning': 'Exports may have geometry defects.',
-  'labs.experimentalKernel.labsSettings': 'Labs settings',
 
   // Labs — 3D Engine Selector
   'labs.engine.title': '3D Engine',
@@ -6048,6 +6077,10 @@ const en: Record<string, string> = {
 
   // Toasts
   'designLinking.toast.linked': 'Linked to "{name}"',
+  'designLinking.makeUnique.action': 'Customize just this bin',
+  'designLinking.makeUnique.sharedBy': 'Bins using this design: {count}',
+  'designLinking.makeUnique.done': 'Own copy "{name}" created',
+  'designLinking.makeUnique.position': 'column {x}, row {y}',
   'designLinking.toast.unlinked': 'Design unlinked',
   'designLinking.toast.dimensionsMatch': 'Dimensions already match',
   'designLinking.toast.synced_one': 'Updated {count} bin',
@@ -6473,6 +6506,8 @@ const en: Record<string, string> = {
   'binDesigner.compartmentEditor.cellAria': 'Cell {col}, {row}',
   'binDesigner.compartmentEditor.labelsCleared_one': 'Cleared {count} compartment label',
   'binDesigner.compartmentEditor.labelsCleared_other': 'Cleared {count} compartment labels',
+  'binDesigner.compartmentEditor.dividerSettingsCleared':
+    'Divider heights, offsets and leans were reset for the new grid',
   'binDesigner.compartmentEditor.modeLabel': 'Compartment edit mode',
   'binDesigner.compartmentEditor.modeDividers': 'Edit dividers',
   'binDesigner.compartmentEditor.modeLabels': 'Add labels',
@@ -6720,6 +6755,9 @@ const en: Record<string, string> = {
   'labels.paste.placeholder':
     'One label on each line. You can paste rows from a spreadsheet or an order page: part numbers go on a second line.',
   'labels.paste.add': 'Add to list',
+  'labels.fromLayout': 'Take from current drawer',
+  'labels.fromLayout.none': 'This drawer has no bins with a name or contents yet.',
+  'labels.fromLayout.added': 'Added {count} labels from the drawer.',
   'labels.paste.full':
     'The list holds up to {max} labels. Paste fewer rows, or remove some labels first.',
   'labels.row.name': 'Label text',

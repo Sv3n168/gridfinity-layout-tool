@@ -1,6 +1,6 @@
 ---
 name: places
-description: "Places and Find, behind the `places` labs flag: bin items (`Bin.items`), Find across every layout (src/features/places), folder kinds (place, area, unit), My place as the library root, the header place path, and revealing a found bin. Use when changing bin items or the allowlists they pass, Find matching or indexing, the command palette's extra results, folder kinds, or anything under src/features/places."
+description: "Places and Find: bin items (`Bin.items`), Find across every layout (src/features/places), folder kinds (place, area, unit), My place as the library root, the header place path, and revealing a found bin. Use when changing bin items or the allowlists they pass, Find matching or indexing, the command palette's extra results, folder kinds, or anything under src/features/places."
 ---
 
 # Places and Find

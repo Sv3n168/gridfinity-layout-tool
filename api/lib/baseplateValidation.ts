@@ -124,6 +124,7 @@ const ALLOWED_PARAM_KEYS = new Set<string>([
   'invertDovetails',
   'preferIdenticalPieces',
   'connectorStyle',
+  'connectorDowelShape',
   'connectorSlotsAllEdges',
   'connectorFitOffset',
   'cornerRadius',
@@ -156,12 +157,15 @@ const BOOLEAN_PARAM_KEYS = new Set<string>([
 ]);
 
 export const PADDING_ANCHORS = ['tl', 'tc', 'tr', 'ml', 'c', 'mr', 'bl', 'bc', 'br', 'custom'];
-export const CONNECTOR_STYLES = ['dovetail', 'puzzle', 'dovetailKey', 'snapClip'];
+export const CONNECTOR_STYLES = ['dovetail', 'puzzle', 'dovetailKey', 'snapClip', 'dowel'];
+/** Mirrors DOWEL_SHAPES in src/shared/constants/dowelConnector.ts. */
+export const DOWEL_SHAPES = ['hexagon', 'circle', 'square', 'triangle', 'filament'];
 export const FRACTIONAL_EDGES = ['start', 'end'];
 
 const ENUM_PARAM_VALUES = new Map<string, ReadonlySet<string>>([
   ['paddingAnchor', new Set(PADDING_ANCHORS)],
   ['connectorStyle', new Set(CONNECTOR_STYLES)],
+  ['connectorDowelShape', new Set(DOWEL_SHAPES)],
   ['fractionalEdgeX', new Set(FRACTIONAL_EDGES)],
   ['fractionalEdgeY', new Set(FRACTIONAL_EDGES)],
 ]);

@@ -10,6 +10,7 @@
  * packaging (single download vs ZIP) and progress reset.
  */
 
+import { dowelFitForPlate } from '@/shared/constants/dowelConnector';
 import { export3MF, buildSTLBuffer } from '@/shared/generation/export';
 import { parseSTLBinary } from '@/shared/generation/stlParser';
 import { buildThreeMFPrintSettings, stlTo3MF } from '@/shared/generation/stlTo3mf';
@@ -292,7 +293,12 @@ export async function buildBaseplateExportPieces(
   // single-body paths below have to ship them or the seam grooves are unusable.
   const keyCount = countConnectorKeys(tiling, fullParams);
   const exportConnectorKeyPiece = async (): Promise<ExportPiece[]> => {
-    if (keyCount === 0) return [];
+    // Filament pins are cut, not printed.
+    if (
+      keyCount === 0 ||
+      (fullParams.connectorStyle === 'dowel' && dowelFitForPlate(fullParams).shape === 'filament')
+    )
+      return [];
     const bridgeFormat: ExportFormat = format === '3mf' ? 'stl' : format;
     let keyData = await getOrExport(
       `connkey|${buildExportCacheKey(fullParams, bridgeFormat, nozzleMm)}`,

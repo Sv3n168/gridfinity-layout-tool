@@ -15,7 +15,6 @@ const ALL_AVAILABLE: ControlAvailabilityContext = {
   hasText: true,
   bedFitShown: true,
   viewMode: 'rail',
-  slideTrayEnabled: true,
   scanAvailable: true,
 };
 

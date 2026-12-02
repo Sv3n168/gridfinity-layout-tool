@@ -12,6 +12,7 @@
 
 import type { FeatureBuilder } from './featureBuilder';
 import { compartmentWallsFeature } from '../compartmentBuilder';
+import { freeWallsFeature } from '../freeWallBuilder';
 import { insertCutsFeature } from '../insertBuilder';
 import { slotCutsFeature } from '../slotBuilder';
 import { labelTabsFeature } from '../labelTabBuilder';
@@ -36,6 +37,7 @@ import { wallLabelSlotBossesFeature, wallLabelSlotCutsFeature } from '../wallLab
 
 export const BIN_FEATURE_BUILDERS: readonly FeatureBuilder[] = [
   compartmentWallsFeature,
+  freeWallsFeature,
   floorRaiseFeature,
   insertCutsFeature,
   slotCutsFeature,

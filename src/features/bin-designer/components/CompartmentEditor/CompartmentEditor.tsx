@@ -37,6 +37,7 @@ import { useTranslation } from '@/i18n';
 import { useResponsive } from '@/shared/hooks/useResponsive';
 import { DividerHeightControl } from './DividerHeightControl';
 import { DividerTiltSubsection } from './DividerTiltSubsection';
+import { FreeWallsSection } from './FreeWallsSection';
 import { CompartmentGridView } from './CompartmentGridView';
 import { useCompartmentGrid } from './useCompartmentGrid';
 import { getSegmentClass, SEGMENT_GROUP_CLASS } from '@/shared/components/segmentedControlClasses';
@@ -399,6 +400,7 @@ export function CompartmentEditor() {
       )}
 
       <DividerTiltSubsection />
+      <FreeWallsSection />
     </div>
   );
 }

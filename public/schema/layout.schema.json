@@ -857,11 +857,18 @@
           "description": "Optimise for fewer unique part designs at the cost of more total parts. Produces twice the connector features per boundary and may add one or two pieces."
         },
         "connectorStyle": {
-          "enum": ["dovetail", "puzzle", "dovetailKey", "snapClip"],
+          "enum": ["dovetail", "puzzle", "dovetailKey", "snapClip", "dowel"],
           "default": "dovetail",
-          "description": "Connector geometry on join edges. 'dovetail' is a near-flat slip fit; 'puzzle' is a locking jigsaw tab; 'dovetailKey' and 'snapClip' cut female features on both sides and ship a separate part. Only meaningful when connectorNubs is true.",
+          "description": "Connector geometry on join edges. 'dovetail' is a near-flat slip fit; 'puzzle' is a locking jigsaw tab; 'dovetailKey', 'snapClip' and 'dowel' cut female features on both sides and ship a separate part ('dowel': a pin in a horizontal hole along the rib at each seam junction). Only meaningful when connectorNubs is true.",
           "x-constant": {
             "enum": "BASEPLATE_CONNECTOR_STYLES"
+          }
+        },
+        "connectorDowelShape": {
+          "enum": ["hexagon", "circle", "square", "triangle", "filament"],
+          "description": "Pin shape for connectorStyle 'dowel'. Omitted picks a printed hexagon when the plate has room for one, else a 1.75 mm filament pin. The size is derived from the rib, not stored.",
+          "x-constant": {
+            "enum": "DOWEL_SHAPES"
           }
         },
         "connectorSlotsAllEdges": {

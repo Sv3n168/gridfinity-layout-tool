@@ -3,7 +3,6 @@ import type * as Storage from '@/core/storage';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { MobileLayoutsPanel } from '@/shell/Mobile/MobileLayoutsPanel';
 import { useLibraryStore } from '@/core/store/library';
-import { useLabsStore } from '@/core/store';
 import { useLayoutStore } from '@/core/store/layout';
 import { useMobileStore } from '@/core/store/mobile';
 import { useInteractionStore } from '@/core/store/interaction';
@@ -835,7 +834,7 @@ describe('MobileLayoutsPanel folders', () => {
     render(<MobileLayoutsPanel />);
     expect(screen.getByText('Test Layout')).toBeInTheDocument();
     expect(screen.queryByText('Second Layout')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Open folder Study' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Open folder Study\b/ }));
     expect(screen.getByText('Second Layout')).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Folder path' })).toHaveTextContent('Study');
     fireEvent.click(screen.getByRole('button', { name: 'All layouts' }));
@@ -849,7 +848,7 @@ describe('MobileLayoutsPanel folders', () => {
     fireEvent.change(input, { target: { value: 'Kitchen' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create' }));
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Open folder Kitchen' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^Open folder Kitchen\b/ })).toBeInTheDocument();
     });
   });
 
@@ -872,7 +871,7 @@ describe('MobileLayoutsPanel folders', () => {
     fireEvent.change(input, { target: { value: 'Office' } });
     fireEvent.click(screen.getAllByRole('button', { name: 'Rename' }).at(-1) as HTMLElement);
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Open folder Office' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^Open folder Office\b/ })).toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Folder actions for Office' }));
@@ -884,10 +883,7 @@ describe('MobileLayoutsPanel folders', () => {
     expect(screen.getByText('Second Layout')).toBeInTheDocument();
   });
 
-  describe('with places on', () => {
-    beforeEach(() => useLabsStore.getState().enableFeature('places'));
-    afterEach(() => useLabsStore.getState().disableFeature('places'));
-
+  describe('places', () => {
     it('creates a place at the top from the sheet', async () => {
       render(<MobileLayoutsPanel />);
       fireEvent.click(screen.getByRole('button', { name: 'New place' }));

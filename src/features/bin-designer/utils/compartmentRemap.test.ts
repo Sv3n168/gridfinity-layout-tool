@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { remapFloorRaises, renumberCompartments } from './compartmentRemap';
+import { remapDividerOverrides, remapFloorRaises, renumberCompartments } from './compartmentRemap';
 import { mergeCells } from './compartments';
 import type { CompartmentConfig } from '../types';
 
@@ -69,5 +69,29 @@ describe('renumberCompartments', () => {
   it('leaves the background field untouched when the caller passes undefined', () => {
     const { config } = renumberCompartments(base, [...base.cells], undefined);
     expect(config.backgroundIds).toBe(base.backgroundIds);
+  });
+});
+
+describe('remapDividerOverrides keeps a divider’s own height', () => {
+  it('carries heightMm with the pair through a renumbering', () => {
+    const out = remapDividerOverrides(
+      [
+        {
+          compartmentA: 2,
+          compartmentB: 3,
+          offsetStart: 1,
+          offsetEnd: -1,
+          rakeDeg: 5,
+          heightMm: 14,
+        },
+      ],
+      new Map([
+        [2, 1],
+        [3, 0],
+      ])
+    );
+    expect(out).toEqual([
+      { compartmentA: 0, compartmentB: 1, offsetStart: 1, offsetEnd: -1, rakeDeg: 5, heightMm: 14 },
+    ]);
   });
 });

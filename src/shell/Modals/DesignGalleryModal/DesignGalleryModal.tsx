@@ -4,6 +4,7 @@ import { useTranslation } from '@/i18n';
 import { useCommunityDetailStore } from '@/core/store/communityDetail';
 import { useCommunityDigestStore } from '@/core/store/communityDigest';
 import { useGapFitStore } from '@/core/store/gapFit';
+import { isInHub } from '@/shared/hub/isInHub';
 import { LoadingFallback } from '@/shared/components/LoadingFallback';
 import type { CommunityGallerySurface } from '@/shared/types/communityGalleryTab';
 import { lazyWithRetry, namedExport } from '@/shared/utils/lazyWithRetry';
@@ -44,6 +45,7 @@ export function DesignGalleryModal({ onClose }: DesignGalleryModalProps) {
   // The one-shot "never opened" dot and the unseen-digest dot share the tab
   // bar's single indicator; either signal lights it.
   const hasUnseenDigest = useCommunityDigestStore((s) => s.hasUnseenDeltas);
+  const hub = isInHub();
 
   // Captured once at mount: the fits-gap entry sets the constraint before
   // opening this modal, and later clears (banner X, placement) must not flip
@@ -54,8 +56,8 @@ export function DesignGalleryModal({ onClose }: DesignGalleryModalProps) {
   // A fits-gap open lands on the Community tab regardless of the stored
   // last-used tab; the user can still switch away afterwards.
   useEffect(() => {
-    if (openedForFitsGap) setActiveTab('community');
-  }, [openedForFitsGap, setActiveTab]);
+    if (openedForFitsGap && !hub) setActiveTab('community');
+  }, [openedForFitsGap, hub, setActiveTab]);
 
   // Closing the gallery ends the fits-gap context: without this, the next
   // manual gallery open would silently re-enter it.
@@ -78,27 +80,33 @@ export function DesignGalleryModal({ onClose }: DesignGalleryModalProps) {
             chrome before the first card, and this dialog has a fixed height,
             so that came straight out of the gallery body. */}
         <Dialog.Header
-          title={t('binExamples.gallery.title')}
+          title={t(hub ? 'binExamples.gallery.tabs.examples' : 'binExamples.gallery.title')}
           bordered
           density="compact"
           closeAriaLabel={t('common.close')}
         >
-          <GalleryTabBar
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-            showNewDot={showNewDot || hasUnseenDigest}
-          />
+          {!hub && (
+            <GalleryTabBar
+              activeTab={activeTab}
+              onTabChange={setActiveTab}
+              showNewDot={showNewDot || hasUnseenDigest}
+            />
+          )}
         </Dialog.Header>
         <Dialog.Body padding="none" scroll={false}>
           <div
             key={activeTab}
             className="flex min-h-0 flex-1 flex-col"
-            role="tabpanel"
-            // Focusable per APG: during the loading skeleton the panel has no
-            // focusable child, so Tab from the active tab needs a landing spot.
-            tabIndex={0}
-            id={`gallery-tabpanel-${activeTab}`}
-            aria-labelledby={`gallery-tab-${activeTab}`}
+            {...(hub
+              ? {}
+              : {
+                  role: 'tabpanel',
+                  // Focusable per APG: during the loading skeleton the panel has no
+                  // focusable child, so Tab from the active tab needs a landing spot.
+                  tabIndex: 0,
+                  id: `gallery-tabpanel-${activeTab}`,
+                  'aria-labelledby': `gallery-tab-${activeTab}`,
+                })}
           >
             <Suspense fallback={<LoadingFallback variant="panel" label={t('loading.gallery')} />}>
               {activeTab === 'community' ? (

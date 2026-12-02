@@ -21,11 +21,12 @@ import type { BinParams, DividerOverride, LidCompatibilitySide } from '@/shared/
 import {
   buildOverrideLookup,
   dividerFootDrift,
+  dividerOverrideHeight,
   findPairAwareRuns,
   overrideKey,
 } from '@/features/bin-designer/utils/compartments';
 import { isPartialMask } from '@/shared/utils/cellMask';
-import { resolveCompartmentDividerHeight } from '@/shared/utils/slotMath';
+import { resolveBinFloorMm, resolveCompartmentDividerHeight } from '@/shared/utils/slotMath';
 import { clickRailZBandAboveFloor, labelTabInteriorDims } from '@/shared/utils/labelTabPlan';
 import type { WallSpanBlock } from '@/shared/utils/labelTabPlan';
 import { railInboardReachMm } from '@/shared/constants/lidKeepout';
@@ -76,13 +77,17 @@ function crossingHalfSpan(thickness: number, segLen: number, drift: number): num
  * block that no divider backs would cost a rail for nothing.
  */
 export function dividerRailBlocks(params: BinParams): readonly DividerRailBlock[] {
-  const { cols, rows, cells, thickness } = params.compartments;
   // Nothing to notch: the interior relief has already taken this ring out of
   // the cavity, so the dividers stop short of the rails by construction and
   // the rails run unbroken.
   if (interiorReliefActive(params)) return [];
   if (isPartialMask(params.cellMask)) return [];
   if (params.style !== 'standard') return [];
+  return [...gridDividerRailBlocks(params), ...freeWallRailBlocks(params)];
+}
+
+function gridDividerRailBlocks(params: BinParams): DividerRailBlock[] {
+  const { cols, rows, cells, thickness } = params.compartments;
   if (cols < 1 || rows < 1 || cells.length !== cols * rows) return [];
   if (new Set(cells).size <= 1) return [];
 
@@ -126,7 +131,7 @@ export function dividerRailBlocks(params: BinParams): readonly DividerRailBlock[
   // past DIVIDER_RAIL_MARGIN, and a notch cut for the top edge alone leaves the
   // rail driving into solid divider a couple of millimetres down.
   const leanSweep = (ov: DividerOverride | undefined): number =>
-    dividerFootDrift(ov, Math.max(0, dividerTopZ - railBandLo));
+    dividerFootDrift(ov, Math.max(0, dividerOverrideHeight(ov, dividerTopZ) - railBandLo));
   const blockCrossing = (
     side: LidCompatibilitySide,
     at: number,
@@ -148,6 +153,7 @@ export function dividerRailBlocks(params: BinParams): readonly DividerRailBlock[
     });
     for (const run of runs) {
       const ov = lookup.get(run.pairKey);
+      if (dividerOverrideHeight(ov, dividerTopZ) <= railBandLo) continue;
       // Sign convention mirrors `buildCompartmentWallsInScope`: `offsetStart`
       // shifts the lower-coordinate endpoint, `offsetEnd` the higher one.
       const startX = xPos + (ov?.offsetStart ?? 0);
@@ -179,6 +185,7 @@ export function dividerRailBlocks(params: BinParams): readonly DividerRailBlock[
     });
     for (const run of runs) {
       const ov = lookup.get(run.pairKey);
+      if (dividerOverrideHeight(ov, dividerTopZ) <= railBandLo) continue;
       const startY = yPos + (ov?.offsetStart ?? 0);
       const endY = yPos + (ov?.offsetEnd ?? 0);
       const segLen = (run.end - run.start) * cellW;
@@ -193,6 +200,56 @@ export function dividerRailBlocks(params: BinParams): readonly DividerRailBlock[
     }
   }
 
+  return out;
+}
+
+/**
+ * Rail stretches a free wall takes. A free wall can end anywhere, so each rail
+ * strip (the band `reach` deep along one perimeter wall) is intersected with
+ * the wall's centre line, widened by its thickness on both sides.
+ */
+function freeWallRailBlocks(params: BinParams): DividerRailBlock[] {
+  const walls = params.freeWalls ?? [];
+  if (walls.length === 0) return [];
+  const dims = labelTabInteriorDims(params);
+  if (!dims) return [];
+  const { innerW, innerD, interiorHeight, collarHeight } = dims;
+  const railBandLo = clickRailZBandAboveFloor(interiorHeight, collarHeight).lo;
+  const floor = resolveBinFloorMm(params);
+  const reach = railInboardReachMm(params.wallThickness);
+  const out: DividerRailBlock[] = [];
+  for (const w of walls) {
+    if (Math.min(interiorHeight, floor + w.heightMm) <= railBandLo) continue;
+    const ax = w.x0 - innerW / 2;
+    const ay = w.y0 - innerD / 2;
+    const bx = w.x1 - innerW / 2;
+    const by = w.y1 - innerD / 2;
+    const pad = w.thicknessMm / 2 + DIVIDER_RAIL_MARGIN;
+    const strips: {
+      side: LidCompatibilitySide;
+      inside: (x: number, y: number) => number;
+      along: 'x' | 'y';
+    }[] = [
+      { side: 'front', inside: (_x, y) => -innerD / 2 + reach + pad - y, along: 'x' },
+      { side: 'back', inside: (_x, y) => y - (innerD / 2 - reach - pad), along: 'x' },
+      { side: 'left', inside: (x) => -innerW / 2 + reach + pad - x, along: 'y' },
+      { side: 'right', inside: (x) => x - (innerW / 2 - reach - pad), along: 'y' },
+    ];
+    for (const strip of strips) {
+      const fa = strip.inside(ax, ay);
+      const fb = strip.inside(bx, by);
+      if (fa < 0 && fb < 0) continue;
+      // The part of the segment inside the strip, as a parameter range on it.
+      const tCross = fa === fb ? 0 : fa / (fa - fb);
+      const t0 = fa >= 0 ? 0 : tCross;
+      const t1 = fb >= 0 ? 1 : tCross;
+      const at = (t: number): number =>
+        strip.along === 'x' ? ax + (bx - ax) * t : ay + (by - ay) * t;
+      const lo = Math.min(at(t0), at(t1)) - pad;
+      const hi = Math.max(at(t0), at(t1)) + pad;
+      out.push({ side: strip.side, lo, hi });
+    }
+  }
   return out;
 }
 

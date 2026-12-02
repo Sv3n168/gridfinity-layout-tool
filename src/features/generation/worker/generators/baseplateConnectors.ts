@@ -34,6 +34,8 @@
  * Z=-totalHeight).
  */
 
+import { dowelFit } from '@/shared/constants/dowelConnector';
+import { makeDowelHole } from './baseplateDowel';
 import { translate, cutAll } from 'brepjs';
 import type { Shape3D, ValidSolid } from 'brepjs';
 import type { ResolvedBaseplateParams, MarginPiece } from '@/shared/types/bin';
@@ -261,7 +263,8 @@ export function buildConnectors(
   // female, so they're bypassed for both.
   const isDovetailKey = params.connectorStyle === 'dovetailKey';
   const isSnapClip = params.connectorStyle === 'snapClip';
-  const bothFemale = isDovetailKey || isSnapClip;
+  const isDowel = params.connectorStyle === 'dowel';
+  const bothFemale = isDovetailKey || isSnapClip || isDowel;
   // Puzzle: an integral jigsaw-tab tongue/groove (stronger than the legacy
   // slip-fit `dovetail`,). Integral, so invert/paired apply normally.
   const isPuzzle = params.connectorStyle === 'puzzle';
@@ -273,6 +276,16 @@ export function buildConnectors(
     ? snapClipLevels(totalHeight, params.connectorFitOffset ?? 0, params.nozzleSizeMm)
     : null;
   if (isSnapClip && (!snapLevels || !snapLevels.viable)) return { nubs: tongues, holes: grooves };
+  const dowel = isDowel
+    ? dowelFit({
+        requested: params.connectorDowelShape,
+        floorDepthMm: totalHeight - plateProfileHeightMm(params.lowProfileBase),
+        lowProfile: params.lowProfileBase,
+        fitOffsetMm: params.connectorFitOffset,
+        seamTrimMm: params.stackSeamTrimMm,
+      })
+    : null;
+  if (dowel && !dowel.viable) return { nubs: tongues, holes: grooves };
 
   const invert = !!invertDovetails && !bothFemale;
   // In paired mode invertDovetails is intentionally ignored — the layout is
@@ -465,7 +478,9 @@ export function buildConnectors(
         const w = def.wallPos;
         const d = def.protrudeDir;
 
-        if (isSnapClip && snapLevels) {
+        if (dowel) {
+          grooves.push(makeDowelHole(def.protrudeAxis, w, bp, d, dowel, totalHeight));
+        } else if (isSnapClip && snapLevels) {
           // Both sides of every seam are blind ledged pockets; the snap clip
           // supplies the male half. Throat + chamber cut as two stacked cutters.
           grooves.push(...makeSnapPocket(pt, w, bp, d, snapLevels));

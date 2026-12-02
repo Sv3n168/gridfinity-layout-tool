@@ -35,6 +35,7 @@ export function LinkedDesignSection({ bin, variant }: LinkedDesignSectionProps) 
     unlinkBin,
     deleteLinkedDesign,
     matchDesignEdgesToDrawer,
+    makeUniqueDesign,
   } = useBinLinking();
   const { isExporting, exportToSTL } = useQuickExport();
   const showLinkDesignDialog = useLinkingStore((s) => s.showLinkDesignDialog);
@@ -46,6 +47,7 @@ export function LinkedDesignSection({ bin, variant }: LinkedDesignSectionProps) 
   const [confirmUnlink, setConfirmUnlink] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [matchingEdges, setMatchingEdges] = useState(false);
+  const [makingUnique, setMakingUnique] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const onMenuKeyDown = useMenuKeyboardNav({ isOpen: menuOpen, menuRef, onClose: closeMenu });
@@ -140,6 +142,18 @@ export function LinkedDesignSection({ bin, variant }: LinkedDesignSectionProps) 
         : bins.filter((b) => b.linkedDesignId === linkedDesign.id).map((b) => ({ x: b.x, y: b.y })),
     [bins, linkedDesign]
   );
+  // Only a parametric design opens in the designer; meshes and assemblies stay shared.
+  const sharedCount = placements.length;
+  const canMakeUnique = linkedDesign !== null && linkedDesign.kind === undefined && sharedCount > 1;
+  const handleMakeUnique = useCallback(async () => {
+    setMakingUnique(true);
+    try {
+      await makeUniqueDesign(bin.id);
+    } finally {
+      setMakingUnique(false);
+    }
+  }, [makeUniqueDesign, bin.id]);
+
   const edgeMismatch =
     linkedDesign !== null && hasFractionalEdgeMismatch(linkedDesign, drawer, placements);
 
@@ -310,6 +324,24 @@ export function LinkedDesignSection({ bin, variant }: LinkedDesignSectionProps) 
             className={buttonHeight}
           >
             {t('designLinking.inspector.matchDrawer')}
+          </Button>
+        </div>
+      )}
+
+      {canMakeUnique && (
+        <div className="space-y-1.5 rounded-lg border border-stroke-subtle p-2">
+          <span className={`${textSize} block text-content-tertiary`}>
+            {t('designLinking.makeUnique.sharedBy', { count: sharedCount })}
+          </span>
+          <Button
+            variant="secondary"
+            fullWidth
+            disabled={makingUnique}
+            loading={makingUnique}
+            onClick={() => void handleMakeUnique()}
+            className={buttonHeight}
+          >
+            {t('designLinking.makeUnique.action')}
           </Button>
         </div>
       )}

@@ -8,7 +8,7 @@ vi.mock('@/shared/hooks/useTypeMeasurer', () => ({
   useTypeFontsFailed: () => false,
 }));
 vi.mock('@/shared/components/HeaderSupportLinks', () => ({
-  HeaderSupportLinks: () => null,
+  HeaderSupportLinks: () => <button type="button">support-menu</button>,
 }));
 
 const initial = useLabelListStore.getState();
@@ -29,5 +29,16 @@ describe('LabelsPage', () => {
     expect(screen.getByRole('textbox', { name: 'Label text' })).toHaveValue('Nuts');
     expect(screen.getByText('Loading fonts…')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Download PNG' })).toBeDisabled();
+  });
+
+  it('drops its own header in the hub and keeps the menu beside the title', () => {
+    document.documentElement.setAttribute('data-pf-hub', 'gridfinity');
+    try {
+      const { container } = render(<LabelsPage />);
+      expect(container.querySelector('header')).toBeNull();
+      expect(screen.getByRole('button', { name: 'support-menu' })).toBeInTheDocument();
+    } finally {
+      document.documentElement.removeAttribute('data-pf-hub');
+    }
   });
 });

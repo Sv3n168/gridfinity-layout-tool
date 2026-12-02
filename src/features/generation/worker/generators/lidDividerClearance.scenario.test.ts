@@ -176,6 +176,44 @@ const CASES: readonly Case[] = [
     expectFrontRails: 1,
   },
   {
+    // The divider's own height, rather than the grid-wide one, takes it clear.
+    name: 'one divider shortened by its own height',
+    width: 2,
+    depth: 2,
+    coverage: 100,
+    compartments: {
+      ...grid(2, 1),
+      dividerOverrides: [
+        { compartmentA: 0, compartmentB: 1, offsetStart: 0, offsetEnd: 0, heightMm: 12 },
+      ],
+    },
+    expectFrontRails: 1,
+  },
+  {
+    // A free wall reaching the rim must notch the rails like a grid divider.
+    name: 'a full-height free wall',
+    width: 2,
+    depth: 2,
+    coverage: 100,
+    compartments: ONE,
+    overrides: {
+      freeWalls: [{ id: 'fw1', x0: 40, y0: 0, x1: 40, y1: 200, heightMm: 500, thicknessMm: 1.2 }],
+    },
+    expectFrontRails: 2,
+    fullSweep: true,
+  },
+  {
+    name: 'a low free wall',
+    width: 2,
+    depth: 2,
+    coverage: 100,
+    compartments: ONE,
+    overrides: {
+      freeWalls: [{ id: 'fw1', x0: 40, y0: 0, x1: 40, y1: 200, heightMm: 10, thicknessMm: 1.2 }],
+    },
+    expectFrontRails: 1,
+  },
+  {
     // Same, from the other side: the collar lifts the rail band rather than
     // lowering the divider.
     name: 'a collar that lifts the band clear',

@@ -114,6 +114,7 @@ or rides along in a shared design.
 | `extraWallHeightMm`     | `number`                                        |          | `0`      | >= 0, <= 100            | Extra exterior wall height in mm ABOVE the nominal bin height. Outer walls and stacking lip rise; the interior floor, cutouts, dividers, scoops and label tabs stay anchored at the original top plane. A collar of dead headroom. 0 reproduces the standard bin exactly.                       |
 | `slant`                 | [`SlantConfig`](#slantconfig)                   |          |          |                         |                                                                                                                                                                                                                                                                                                 |
 | `interiorFilletMm`      | `number`                                        |          |          | >= 0.5, <= 15           | Radius in mm rounding each compartment's wall-to-floor edges; its vertical corners round to at least the same. Omit for sharp junctions. Standard style only. Each compartment is clamped to half its narrowest span and to its height, so a large value turns a small compartment into a bowl. |
+| `freeWalls`             | [`FreeWall`](#freewall)[]                       |          |          | items <= 32             | Walls placed anywhere in the interior, on top of the compartment grid. They divide space only; scoops, floor raises and labels follow the grid compartments.                                                                                                                                    |
 
 <!-- generated:end -->
 
@@ -231,7 +232,15 @@ grid finishes in about 14s, while 16x16 reaches ~39s and risks a timeout.
 
 <a id="divideroverride"></a>
 
-5 fields, in `src/features/bin-designer/types/compartments.ts`.
+6 fields, in `src/features/bin-designer/types/compartments.ts`.
+
+### FreeWall
+
+<!-- schema:FreeWall indexed -->
+
+<a id="freewall"></a>
+
+7 fields, in `src/features/bin-designer/types/compartments.ts`.
 
 ### StashedCompartment
 

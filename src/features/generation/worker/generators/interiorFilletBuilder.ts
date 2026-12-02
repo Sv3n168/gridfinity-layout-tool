@@ -25,7 +25,7 @@ import {
   withScope,
 } from 'brepjs';
 import type { DisposalScope, Edge, Shape3D, ValidSolid } from 'brepjs';
-import { isNestingBase } from '@/shared/types/bin';
+import { isNestingBase, lowestDividerHeight } from '@/shared/types/bin';
 import { isPartialMask } from '@/shared/utils/cellMask';
 import { interiorFilletRadiusMm } from '@/shared/utils/interiorFillet';
 import { effectiveRimFilletRadius } from '@/shared/utils/rimFillet';
@@ -78,7 +78,11 @@ export function planBinInteriorFillets(input: InteriorFilletBuild): CompartmentF
     interiorHeight: dim.interiorHeight,
     dividerHeight: dim.compartmentsBakedIntoShell
       ? dim.wallHeight
-      : resolveCompartmentDividerHeight(params.compartments.dividerHeight, dim.interiorHeight),
+      : // Vertical junction fillets are one height per bin; the lowest divider bounds them.
+        lowestDividerHeight(
+          params.compartments,
+          resolveCompartmentDividerHeight(params.compartments.dividerHeight, dim.interiorHeight)
+        ),
     bakedCavities: dim.compartmentsBakedIntoShell,
     floorRaise: (id) => raises.get(id) ?? 0,
     radius: input.radius,

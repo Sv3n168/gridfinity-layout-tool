@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useBinExampleGalleryStore } from '@/core/store/binExampleGallery';
+import { isInHub } from '@/shared/hub/isInHub';
 
 const GALLERY_TAB_STORAGE_KEY = 'gridfinity-design-gallery-tab-v1';
 const COMMUNITY_TAB_OPENED_KEY = 'gridfinity-design-gallery-community-opened-v1';
@@ -50,8 +51,11 @@ export function useGalleryTab(): UseGalleryTab {
   // The opener's request wins over the remembered tab: an entry point that
   // names a tab has to land on it. Read once at mount, which is per open,
   // since the modal only exists while the gallery is open.
-  const [activeTab, setActiveTabState] = useState<GalleryTabId>(
-    () => useBinExampleGalleryStore.getState().requestedTab ?? loadStoredTab() ?? 'examples'
+  // The hub runs without the community server, so only the examples exist there.
+  const [activeTab, setActiveTabState] = useState<GalleryTabId>(() =>
+    isInHub()
+      ? 'examples'
+      : (useBinExampleGalleryStore.getState().requestedTab ?? loadStoredTab() ?? 'examples')
   );
   // A stored active tab of 'community' implies it has been opened even if the
   // opened marker is missing, so the active tab never carries the New dot.
@@ -63,6 +67,7 @@ export function useGalleryTab(): UseGalleryTab {
   );
 
   const setActiveTab = useCallback((tab: GalleryTabId) => {
+    if (tab === 'community' && isInHub()) return;
     setActiveTabState(tab);
     if (tab === 'community') {
       setCommunityOpened(true);

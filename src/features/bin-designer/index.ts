@@ -22,6 +22,7 @@ export {
   registryOverhangFields,
   registrySplitFields,
   registrySlantFields,
+  registryParamsEntry,
   loadRegistry,
   subscribeToRegistry,
 } from './store';

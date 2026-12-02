@@ -14,6 +14,7 @@ import {
 } from '@/design-system';
 import { trackEvent } from '@/shared/analytics/posthog';
 import { useTranslation } from '@/i18n';
+import { isInHub } from '@/shared/hub/isInHub';
 import { useMenuKeyboardNav } from '@/shared/hooks/useMenuKeyboardNav';
 import type { Layer } from '@/core/types';
 import type { GridZoomState } from '@/features/grid-editor/hooks/useGridZoom';
@@ -114,6 +115,8 @@ export const GridToolbar = memo(function GridToolbar({
   // Two layers and the buttons don't all fit on a narrow toolbar, so the picker
   // moves into the overflow menu, which only exists in that same case.
   const findBinsInOverflow = isNarrowToolbar && layers.length > 1;
+  // The community search behind it needs a server the hub does not run.
+  const showFindBins = !isInHub();
   const toggleFindBins = () => {
     if (!gapSelectArmed) trackEvent('community_gap_select_armed', { surface: 'toolbar' });
     setGapSelectArmed(!gapSelectArmed);
@@ -147,7 +150,7 @@ export const GridToolbar = memo(function GridToolbar({
         )}
 
         {/* Community "find bins that fit": arms a one-shot gap selection. */}
-        {(!findBinsInOverflow || gapSelectArmed) && (
+        {showFindBins && (!findBinsInOverflow || gapSelectArmed) && (
           <Button
             variant={gapSelectArmed ? 'primary' : 'secondary'}
             aria-pressed={gapSelectArmed}
@@ -388,22 +391,24 @@ export const GridToolbar = memo(function GridToolbar({
                     <Checkbox checked={showOtherLayers} size="md" />
                   </div>
                 )}
-                <div
-                  className="px-3 py-2 cursor-pointer select-none text-sm text-content-secondary hover:bg-surface-hover rounded-md"
-                  onClick={chooseFindBinsFromMenu}
-                  role="menuitemcheckbox"
-                  aria-checked={gapSelectArmed}
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === ' ' || e.key === 'Enter') {
-                      e.preventDefault();
-                      chooseFindBinsFromMenu();
-                    }
-                  }}
-                  data-testid="toolbar-overflow-find-bins-that-fit"
-                >
-                  {t('toolbar.findBins')}
-                </div>
+                {showFindBins && (
+                  <div
+                    className="px-3 py-2 cursor-pointer select-none text-sm text-content-secondary hover:bg-surface-hover rounded-md"
+                    onClick={chooseFindBinsFromMenu}
+                    role="menuitemcheckbox"
+                    aria-checked={gapSelectArmed}
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === ' ' || e.key === 'Enter') {
+                        e.preventDefault();
+                        chooseFindBinsFromMenu();
+                      }
+                    }}
+                    data-testid="toolbar-overflow-find-bins-that-fit"
+                  >
+                    {t('toolbar.findBins')}
+                  </div>
+                )}
               </div>
             )}
           </div>

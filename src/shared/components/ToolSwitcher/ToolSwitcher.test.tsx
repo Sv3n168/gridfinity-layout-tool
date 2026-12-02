@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ToolSwitcher } from './ToolSwitcher';
@@ -271,5 +271,15 @@ describe('ToolSwitcher', () => {
       expect(mockWarmDesigner).not.toHaveBeenCalled();
       expect(mockWarmBaseplate).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('ToolSwitcher in the PrintForge hub', () => {
+  afterEach(() => document.documentElement.removeAttribute('data-pf-hub'));
+
+  it('renders nothing, the hub sidebar switches tools', () => {
+    document.documentElement.setAttribute('data-pf-hub', 'gridfinity');
+    const { container } = render(<ToolSwitcher />);
+    expect(container).toBeEmptyDOMElement();
   });
 });

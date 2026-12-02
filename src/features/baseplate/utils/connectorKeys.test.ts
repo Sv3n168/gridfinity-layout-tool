@@ -323,3 +323,25 @@ describe('shaped-plate seam gating (#3163)', () => {
     expect(verticalSeam).toEqual([-126, -84, -42, 42, 84]);
   });
 });
+
+describe('dowel connector junctions', () => {
+  it('needs one pin per seam junction, the same places a puzzle key would go', () => {
+    const dowel = makeParams({ width: 18, depth: 12, connectorNubs: true, connectorStyle: 'dowel' });
+    const key = makeParams({ width: 18, depth: 12, connectorNubs: true, connectorStyle: 'dovetailKey' });
+    const tiling = computeBaseplateTiling(dowel, 256);
+    expect(tiling.isSplit).toBe(true);
+    expect(countConnectorKeys(tiling, dowel)).toBeGreaterThan(0);
+    expect(computeSeamJunctions(tiling, dowel)).toEqual(computeSeamJunctions(tiling, key));
+  });
+
+  it('needs no pins where the plate has no room for the holes', () => {
+    const params = makeParams({
+      width: 18,
+      depth: 12,
+      connectorNubs: true,
+      connectorStyle: 'dowel',
+      lowProfileBase: true,
+    });
+    expect(countConnectorKeys(computeBaseplateTiling(params, 256), params)).toBe(0);
+  });
+});

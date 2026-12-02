@@ -336,6 +336,7 @@ export function remapDividerOverrides(
       offsetStart: o.offsetStart,
       offsetEnd: o.offsetEnd,
       ...(o.rakeDeg ? { rakeDeg: o.rakeDeg } : {}),
+      ...(o.heightMm !== undefined ? { heightMm: o.heightMm } : {}),
     });
   }
   return out;

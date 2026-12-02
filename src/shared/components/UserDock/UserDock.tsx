@@ -14,6 +14,7 @@ import { BinGridIdenticon } from './BinGridIdenticon';
 import { StatusBadge } from './StatusBadge';
 import { useDockMenu } from './useDockMenu';
 import { PROVIDER_INFO } from './providers';
+import { isInHub } from '@/shared/hub/isInHub';
 
 const LOGOUT_ICON: readonly string[] = [
   'M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1',
@@ -31,7 +32,7 @@ interface UserDockProps {
   onOpenSettings?: () => void;
 }
 
-export function UserDock({ variant = 'default', onOpenSettings }: UserDockProps) {
+function UserDockStandalone({ variant = 'default', onOpenSettings }: UserDockProps) {
   const t = useTranslation();
   const { status, user } = useSessionStore(useShallow((s) => ({ status: s.status, user: s.user })));
   const syncState = useSyncStatusStore((s) => s.state);
@@ -358,4 +359,10 @@ function ProviderMark({ provider }: { provider: 'google' | 'github' }) {
       <path d="M12 .5a11.5 11.5 0 0 0-3.63 22.41c.58.1.79-.25.79-.56v-1.96c-3.21.7-3.88-1.55-3.88-1.55-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.18.08 1.8 1.21 1.8 1.21 1.04 1.79 2.74 1.27 3.41.97.1-.76.41-1.27.74-1.56-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.45-2.3 1.2-3.11-.12-.29-.52-1.46.11-3.05 0 0 .98-.31 3.2 1.18a11.05 11.05 0 0 1 5.83 0c2.22-1.49 3.2-1.18 3.2-1.18.63 1.59.23 2.76.11 3.05.75.81 1.2 1.85 1.2 3.11 0 4.43-2.7 5.41-5.27 5.69.42.36.79 1.07.79 2.16v3.21c0 .31.21.66.8.55A11.5 11.5 0 0 0 12 .5z" />
     </svg>
   );
+}
+
+/** Hidden inside the PrintForge hub, whose sign-in replaces the cloud account. */
+export function UserDock(props: UserDockProps) {
+  if (isInHub()) return null;
+  return <UserDockStandalone {...props} />;
 }

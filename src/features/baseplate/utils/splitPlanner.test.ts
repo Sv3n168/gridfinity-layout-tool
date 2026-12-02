@@ -1177,6 +1177,7 @@ describe('pieceToBaseplateParams', () => {
       invertDovetails: true,
       preferIdenticalPieces: true,
       connectorStyle: 'puzzle',
+      connectorDowelShape: 'hexagon',
       connectorSlotsAllEdges: true,
       connectorFitOffset: 0.1,
       nozzleSizeMm: 0.6,

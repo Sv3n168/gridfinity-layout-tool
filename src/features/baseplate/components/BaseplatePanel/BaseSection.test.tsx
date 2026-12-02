@@ -80,7 +80,9 @@ describe('BaseSection', () => {
 
   describe('all-edge slots (issue #2866)', () => {
     /** Minimal split tiling — enough for the connector picker to render. */
-    function splitPlate(connectorStyle: 'dovetailKey' | 'snapClip' | 'puzzle'): void {
+    function splitPlate(
+      connectorStyle: 'dovetailKey' | 'snapClip' | 'puzzle' | 'dowel' | 'dovetail'
+    ): void {
       useBaseplatePageStore.getState().setTiling({
         isSplit: true,
         cols: 2,
@@ -144,6 +146,28 @@ describe('BaseSection', () => {
       render(<BaseSection />);
       fireEvent.click(screen.getByRole('switch', { name: 'baseplate.connectorSlotsAllEdges' }));
       expect(useLayoutStore.getState().layout.baseplateParams?.connectorSlotsAllEdges).toBe(true);
+    });
+
+    it('a plain plate offers dowels as filament pins only', () => {
+      splitPlate('dowel');
+      render(<BaseSection />);
+      const shape = screen.getByRole('combobox', { name: 'baseplate.dowel.shape' });
+      const option = (id: string): HTMLOptionElement | null =>
+        shape.querySelector<HTMLOptionElement>(`option[value="${id}"]`);
+      expect(option('filament')?.disabled).toBe(false);
+      expect(option('hexagon')?.disabled).toBe(true);
+      fireEvent.change(shape, { target: { value: 'filament' } });
+      expect(useLayoutStore.getState().layout.baseplateParams?.connectorDowelShape).toBe(
+        'filament'
+      );
+    });
+
+    it('disables dowels on a low-profile plate with no floor to hold them', () => {
+      splitPlate('dovetail');
+      useLayoutStore.setState((s) => ({ layout: { ...s.layout, lowProfileBase: true } }));
+      render(<BaseSection />);
+      expect(screen.getByRole('radio', { name: 'baseplate.connectorStyle.dowel' })).toBeDisabled();
+      expect(screen.getByText('baseplate.connectors.dowelTooThin')).toBeInTheDocument();
     });
   });
 

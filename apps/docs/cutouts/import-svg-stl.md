@@ -56,6 +56,7 @@ An **STL imprint** is a cutout with the full 3D shape of a model, such as a mode
 1. Open the cutout editor.
 2. Click <Ui k="binDesigner.cutouts.importStl" /> (or press <kbd>J</kbd>) and select the STL file.
 3. In <Ui k="binDesigner.cutouts.stlImport.title" />, look at the position of the model, and change the rotation if it needs it.
+   Leave **Fit the bin to the part** on to make the bin the smallest size that holds the model. It is on when the bin has no cutouts yet, and Undo takes back the size and the pocket together.
 4. Click <Ui k="binDesigner.cutouts.stlImport.place" />.
 
 <Screenshot id="cutouts-import-stl-dialog" alt="The Place STL imprint dialog shows a wrench model with rotation controls and its size." spec="Cut editor on a 4x2 bin. Import STL of a 150 mm wrench. Show the Place STL imprint dialog with the 3D view, the X, Y and Z rotation fields, the footprint size and the triangle meter. Crop to the dialog." />

@@ -66,6 +66,7 @@ export function computePieceFingerprint(params: ResolvedBaseplateParams): string
     `id:${params.preferIdenticalPieces ? 0 : params.invertDovetails ? 1 : 0}`,
     `ip:${params.preferIdenticalPieces ? 1 : 0}`,
     `cs:${params.connectorStyle ?? 'dovetail'}`,
+    ...(params.connectorStyle === 'dowel' ? [`ds:${params.connectorDowelShape ?? 'auto'}`] : []),
     `lw:${params.lightweight ? 1 : 0}`,
     ...(params.ecoPlate === true ? ['eco:1'] : []),
     // Solid floor changes slab height + through-cut, and (with magnets) keeps the

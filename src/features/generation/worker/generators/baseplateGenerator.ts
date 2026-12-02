@@ -30,6 +30,8 @@
  * shared LRU caches.
  */
 
+import { dowelFitForPlate } from '@/shared/constants/dowelConnector';
+import { buildDowelPin } from './baseplateDowel';
 import {
   unwrap,
   intersect,
@@ -894,17 +896,19 @@ export async function exportConnectorKey(
   const totalHeight = plateProfileHeightMm(params.lowProfileBase) + baseplateFloorDepth(params);
   // Snap clip ships its own bed-flat part; dovetail key is the legacy default.
   const fullKey =
-    params.connectorStyle === 'snapClip'
-      ? buildSnapClipForPrint(totalHeight, params.gridUnitMm, params.nozzleSizeMm)
-      : buildDovetailKey(totalHeight, params.gridUnitMm, socketHeightMm(params.lowProfileBase));
+    params.connectorStyle === 'dowel'
+      ? buildDowelPin(dowelFitForPlate(params))
+      : params.connectorStyle === 'snapClip'
+        ? buildSnapClipForPrint(totalHeight, params.gridUnitMm, params.nozzleSizeMm)
+        : buildDovetailKey(totalHeight, params.gridUnitMm, socketHeightMm(params.lowProfileBase));
   const seamTrim = params.stackSeamTrimMm ?? 0;
   let key = fullKey;
-  if (seamTrim > 0) {
+  if (seamTrim > 0 && params.connectorStyle !== 'dowel') {
     key = cutAboveZ(fullKey, totalHeight - seamTrim);
     fullKey.delete();
   }
   try {
-    const name = 'connector_key';
+    const name = params.connectorStyle === 'dowel' ? 'dowel_pin' : 'connector_key';
     if (format === 'step') {
       const blob = unwrap(exportSTEP(key));
       const data = await blob.arrayBuffer();

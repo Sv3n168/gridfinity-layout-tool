@@ -13,6 +13,7 @@ import {
 import type { DisplayMode } from '@/shared/pwa/displayMode';
 import { SpaceMouseSettings } from '@/shared/spacemouse/components/SpaceMouseSettings';
 import { useSpaceMouseStore } from '@/shared/spacemouse/settingsStore';
+import { EngineSelector } from '@/features/labs/components';
 import { SettingSection } from '../../components/SettingSection/SettingSection';
 import { SelectableCard } from '../../components/SelectableCard/SelectableCard';
 
@@ -130,6 +131,8 @@ export function GeneralTab() {
       </SettingSection>
 
       <InstallAppSection />
+
+      <EngineSelector />
 
       <SettingSection
         id="spacemouse"

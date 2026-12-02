@@ -491,6 +491,14 @@
             "maximum": "DESIGNER_CONSTRAINTS.MAX_INTERIOR_FILLET"
           },
           "description": "Radius in mm rounding each compartment's wall-to-floor edges; its vertical corners round to at least the same. Omit for sharp junctions. Standard style only. Each compartment is clamped to half its narrowest span and to its height, so a large value turns a small compartment into a bowl."
+        },
+        "freeWalls": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/FreeWall"
+          },
+          "description": "Walls placed anywhere in the interior, on top of the compartment grid. They divide space only; scoops, floor raises and labels follow the grid compartments."
         }
       }
     },
@@ -1179,6 +1187,12 @@
         "rakeDeg": {
           "type": "number",
           "description": "Divider rake angle in degrees."
+        },
+        "heightMm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500,
+          "description": "Height of this one divider in mm, capped by the bin-wide divider height. Omit for the bin-wide height."
         }
       }
     },
@@ -1319,6 +1333,55 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "description": "Pattern cell scale."
+        }
+      }
+    },
+    "FreeWall": {
+      "type": "object",
+      "description": "A fixed wall drawn freely in the interior, independent of the compartment grid. Millimetres from the inner front-left corner, Y toward the back.",
+      "required": ["id", "x0", "y0", "x1", "y1", "heightMm", "thicknessMm"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Stable id within the design."
+        },
+        "x0": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Start X in mm."
+        },
+        "y0": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "Start Y in mm."
+        },
+        "x1": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "End X in mm."
+        },
+        "y1": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000,
+          "description": "End Y in mm."
+        },
+        "heightMm": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 500,
+          "description": "Height above the cavity floor in mm, capped at the interior height."
+        },
+        "thicknessMm": {
+          "type": "number",
+          "minimum": 0.4,
+          "maximum": 10,
+          "description": "Wall thickness in mm."
         }
       }
     },

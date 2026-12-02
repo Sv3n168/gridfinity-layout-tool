@@ -459,6 +459,7 @@ export function buildFullParams(
     invertDovetails: stored.invertDovetails,
     preferIdenticalPieces: stored.preferIdenticalPieces,
     connectorStyle: stripConnectors ? undefined : stored.connectorStyle,
+    connectorDowelShape: stored.connectorStyle === 'dowel' ? stored.connectorDowelShape : undefined,
     connectorSlotsAllEdges,
     connectorFitOffset: stored.connectorFitOffset,
     lightweight: stored.lightweight,

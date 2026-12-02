@@ -1,6 +1,6 @@
 # Places
 
-Find what a bin holds across every layout, behind the `places` labs flag.
+Find what a bin holds across every layout.
 
 ## Key files
 

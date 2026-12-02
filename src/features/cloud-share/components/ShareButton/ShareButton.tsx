@@ -4,8 +4,9 @@ import { useCloudShare } from '@/features/cloud-share/hooks/useCloudShare';
 import { useTranslation } from '@/i18n';
 import { IconButton } from '@/design-system';
 import { SharePopover } from './SharePopover';
+import { isInHub } from '@/shared/hub/isInHub';
 
-export function ShareButton() {
+function ShareButtonStandalone() {
   const t = useTranslation();
 
   const isPopoverOpen = useSharePopoverStore((state) => state.isOpen);
@@ -68,4 +69,10 @@ export function ShareButton() {
       {isPopoverOpen && <SharePopover buttonRef={buttonRef} cloudShare={cloudShare} />}
     </>
   );
+}
+
+/** Hidden inside the PrintForge hub: its private server has no cloud sharing. */
+export function ShareButton() {
+  if (isInHub()) return null;
+  return <ShareButtonStandalone />;
 }

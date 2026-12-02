@@ -118,7 +118,7 @@ A bin that the layout extends into the drawer margin shows <Ui k="binDesigner.ov
 
 ## Slant (Experimental)
 
-<Ui k="binDesigner.slant.title" /> is also in the <Ui k="binDesigner.group.shape" /> group. It has the <Ui k="settings.experimental" /> label. It leans the bin to one side so tall items fit a shallow drawer, and the base stays flat on the grid. [Special bins](../designer/special-bins) explains it.
+<Ui k="binDesigner.slant.title" /> is also in the <Ui k="binDesigner.group.shape" /> group. It leans the bin to one side so tall items fit a shallow drawer, and the base stays flat on the grid. [Special bins](../designer/special-bins) explains it.
 
 ## When it goes wrong
 

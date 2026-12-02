@@ -2,6 +2,7 @@
 title: Preview and export
 description: 'See why the 3D preview shows a quick draft before the exact model, and why an export takes longer.'
 sources:
+  - src/features/labs/components/EngineSelector/
   - src/features/bin-designer/hooks/useGeneration.ts
   - src/features/generation/README.md
   - src/features/generation/worker/generators/pipeline/stages/shellStage.ts
@@ -27,7 +28,9 @@ The bin designer and the baseplate generator build the model in your browser. Ea
 
 A bin gets one draft at most. When the instant draft appears, the fast draft does not run.
 
-Curious about a different engine? Labs has a second geometry engine that you can try in place of the main one. See [Alternative 3D engine](../settings/labs#alternative-3d-engine).
+### Choose the 3D engine
+
+The Layout Tool has a second geometry engine that uses less memory and loads faster. Choose it in Settings > <Ui k="settings.tabs.general" /> under <Ui k="labs.engine.title" />: <Ui k="labs.engine.segmentDefault" /> or <Ui k="labs.engine.segmentBrepkit" />. After you change it, reload the page. A message with a <Ui k="labs.engine.reloadAction" /> button does it for you. If an exported model looks different than expected, switch back to <Ui k="labs.engine.segmentDefault" />.
 
 In the baseplate generator, <Ui k="baseplate.computingGeometry" /> shows while the exact plate replaces the quick draft.
 

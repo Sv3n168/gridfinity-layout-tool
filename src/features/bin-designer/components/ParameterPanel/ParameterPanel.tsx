@@ -55,6 +55,7 @@ import { AttributionFooter } from '@/shared/components/AttributionFooter';
 import { ToolRackParameterPanel } from '../panel/ToolRackSection/ToolRackParameterPanel';
 import { ImportedMeshPanel } from '../panel/ImportedMeshSection/ImportedMeshPanel';
 import { WorkshopPanel } from '../Workshop/WorkshopPanel/WorkshopPanel';
+import { isInHub } from '@/shared/hub/isInHub';
 
 export interface ParameterPanelProps {
   /** docked = desktop frame (resizable, collapsible); plain = fill the parent. */
@@ -115,6 +116,8 @@ function BinParameterPanel({ frame }: { readonly frame: 'docked' | 'plain' }) {
   const modified = useDesignerStore(useShallow((s) => modifiedCategories(s.params)));
   const { needsSplit, keptWhole, bedFitShown } = useSplitOptionsSection();
   const openExampleGallery = useBinExampleGalleryStore((s) => s.open);
+  // The hub's private server has no community showcase, only the bundled examples.
+  const hub = isInHub();
   const hasUnseenDigest = useCommunityDigestStore((s) => s.hasUnseenDeltas);
   const currentDesignId = useDesignerStore((s) => s.currentDesignId);
   const loadDesignIntoStore = useDesignerStore((s) => s.loadDesign);
@@ -199,7 +202,7 @@ function BinParameterPanel({ frame }: { readonly frame: 'docked' | 'plain' }) {
       <div className="border-b border-stroke-subtle px-4 py-3">
         <Button
           variant="ghost"
-          onClick={() => openExampleGallery('community')}
+          onClick={() => openExampleGallery(hub ? 'examples' : 'community')}
           {...galleryIntent}
           className="group flex w-full items-center gap-3 rounded-lg border border-accent/20 bg-gradient-to-r from-accent/10 to-info/10 p-3 text-left transition-all hover:from-accent/20 hover:to-info/20"
         >
@@ -220,8 +223,8 @@ function BinParameterPanel({ frame }: { readonly frame: 'docked' | 'plain' }) {
           </div>
           <div className="min-w-0 flex-1">
             <div className="text-sm font-medium text-content">
-              {t('binExamples.sidebarEntry')}
-              {hasUnseenDigest && (
+              {hub ? t('binExamples.gallery.tabs.examples') : t('binExamples.sidebarEntry')}
+              {!hub && hasUnseenDigest && (
                 <>
                   <span
                     aria-hidden="true"
@@ -234,7 +237,9 @@ function BinParameterPanel({ frame }: { readonly frame: 'docked' | 'plain' }) {
                 </>
               )}
             </div>
-            <div className="text-xs text-content-tertiary">{t('binExamples.sidebarHint')}</div>
+            {!hub && (
+              <div className="text-xs text-content-tertiary">{t('binExamples.sidebarHint')}</div>
+            )}
           </div>
           <svg
             className="h-4 w-4 text-content-tertiary transition-transform group-hover:translate-x-0.5"

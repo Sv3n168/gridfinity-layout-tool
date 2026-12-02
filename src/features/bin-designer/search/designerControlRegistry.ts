@@ -529,8 +529,6 @@ export interface ControlAvailabilityContext {
   /** The scroll panel mounts its bed-fit section (`useSplitOptionsSection`). */
   readonly bedFitShown: boolean;
   readonly viewMode: 'scroll' | 'rail';
-  /** The `sliding_tray` labs flag — the slide-tray section only mounts when on. */
-  readonly slideTrayEnabled: boolean;
   /** A bin that can take cutouts: when a "Scan a tool" entry renders. */
   readonly scanAvailable: boolean;
 }
@@ -538,7 +536,7 @@ export interface ControlAvailabilityContext {
 /**
  * The conditionally-mounted controls; everything else has an always-mounted
  * marker. Label tabs need a standard style; typography needs text on the bin;
- * the slide tray is behind a labs flag; print-fit is view-dependent (the rail's
+ * print-fit is view-dependent (the rail's
  * PrintPage always renders it, passive when the bin fits, the scroll panel only
  * when the bin overruns the bed or its split switch is off).
  */
@@ -551,8 +549,6 @@ export function isDesignerControlAvailable(
       return ctx.style === 'standard';
     case 'bd-type':
       return ctx.hasText;
-    case 'bd-slide-tray':
-      return ctx.slideTrayEnabled;
     case 'bd-print-fit':
       return ctx.viewMode === 'rail' || ctx.bedFitShown;
     case SCAN_TOOL_TARGET:

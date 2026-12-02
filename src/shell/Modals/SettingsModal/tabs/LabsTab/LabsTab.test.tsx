@@ -99,8 +99,8 @@ describe('LabsTab', () => {
     ];
   });
 
-  it('renders the EngineSelector', () => {
+  it('leaves the engine choice to the General tab', () => {
     render(<LabsTab />);
-    expect(screen.getByTestId('engine-selector')).toBeInTheDocument();
+    expect(screen.queryByTestId('engine-selector')).not.toBeInTheDocument();
   });
 });
