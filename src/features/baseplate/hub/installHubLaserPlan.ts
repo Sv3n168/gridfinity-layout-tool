@@ -1,6 +1,7 @@
 /**
  * Answers a host page's `pf:rpc` with method `baseplateLaserPlan` by
- * `pf:rpc-result` ({ id, result }), the plan loading on the first request.
+ * `pf:rpc-result` ({ id, result }), the plan loading on the first request;
+ * `layoutBinsForLaser` the same way with the layout's bin sizes.
  */
 
 interface RpcRequest {
@@ -22,10 +23,17 @@ export function installHubLaserPlan(): void {
   installed = true;
   window.addEventListener('pf:rpc', (event) => {
     const detail = (event as CustomEvent<unknown>).detail;
-    if (!isRequest(detail) || detail.method !== 'baseplateLaserPlan') return;
+    if (!isRequest(detail)) return;
+    if (detail.method !== 'baseplateLaserPlan' && detail.method !== 'layoutBinsForLaser') return;
     const reply = (result: unknown): void => {
       window.dispatchEvent(new CustomEvent('pf:rpc-result', { detail: { id: detail.id, result } }));
     };
+    if (detail.method === 'layoutBinsForLaser') {
+      import('./hubLayoutBins')
+        .then(({ layoutBinsForLaser }) => layoutBinsForLaser())
+        .then(reply, () => reply(null));
+      return;
+    }
     import('./hubLaserPlan')
       .then(({ laserPlanForLayout }) => laserPlanForLayout(detail.params))
       .then(reply, () => reply(null));
