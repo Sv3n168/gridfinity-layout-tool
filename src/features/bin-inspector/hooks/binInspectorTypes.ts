@@ -58,7 +58,7 @@ export interface UseBinInspectorReturn {
   confirmDelete: () => void;
   cancelDelete: () => void;
   moveToStaging: () => void;
-  /** Copies every selected bin into the nearest free spot and selects the copies. */
+  /** Copies every selected bin, next to it or into the stash when nothing is free, and selects the copies. */
   duplicate: () => void;
   clearSelection: () => void;
   rotateBin: () => boolean;
