@@ -795,6 +795,27 @@ describe('useBinInspector', () => {
     });
   });
 
+  describe('duplicate', () => {
+    it('copies every selected bin and selects the copies', () => {
+      const layout = useLayoutStore.getState().layout;
+      layout.bins = [createBin('bin1', 'layer1', 0, 0), createBin('bin2', 'layer1', 3, 0)];
+      useLayoutStore.setState({ layout });
+      useSelectionStore.setState({ selectedBinIds: [binId('bin1'), binId('bin2')] });
+
+      const { result } = renderHook(() => useBinInspector());
+      act(() => {
+        result.current.duplicate();
+      });
+
+      const bins = useLayoutStore.getState().layout.bins;
+      expect(bins).toHaveLength(4);
+      const selected = useSelectionStore.getState().selectedBinIds;
+      expect(selected).toHaveLength(2);
+      expect(selected).not.toContain(binId('bin1'));
+      expect(selected.every((id) => bins.some((b) => b.id === id))).toBe(true);
+    });
+  });
+
   describe('delete operations', () => {
     it('requestDelete sets confirmation state', () => {
       const layout = useLayoutStore.getState().layout;

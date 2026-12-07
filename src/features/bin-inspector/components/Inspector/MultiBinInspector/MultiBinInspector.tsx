@@ -46,6 +46,7 @@ export function MultiBinInspector({ inspector, variant, onClose }: MultiBinInspe
     updateMultiLayer,
     requestDelete,
     moveToStaging,
+    duplicate,
     setMultiLock,
     existingPropertyKeys,
   } = inspector;
@@ -367,6 +368,14 @@ export function MultiBinInspector({ inspector, variant, onClose }: MultiBinInspe
               {t('inspector.toStash')}
             </Button>
           )}
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={duplicate}
+            className={`flex-1 ${isMobile ? 'h-12' : ''}`}
+          >
+            {t('common.duplicate')}
+          </Button>
           <Button
             variant="danger"
             type="button"

@@ -65,6 +65,7 @@ export function SingleBinInspector({ inspector, variant, onClose }: SingleBinIns
     moveToLayer,
     requestDelete,
     moveToStaging,
+    duplicate,
     rotateBin,
     applySuggestedSize,
     canApplySuggestedSize,
@@ -489,6 +490,14 @@ export function SingleBinInspector({ inspector, variant, onClose }: SingleBinIns
               {t('inspector.toStash')}
             </Button>
           )}
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={duplicate}
+            className={`flex-1 ${isMobile ? 'h-12' : ''}`}
+          >
+            {t('common.duplicate')}
+          </Button>
           <Button
             variant="danger"
             type="button"

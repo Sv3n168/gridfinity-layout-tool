@@ -83,6 +83,7 @@ describe('SingleBinInspector', () => {
     moveToLayer: vi.fn(),
     requestDelete: vi.fn(),
     moveToStaging: vi.fn(),
+    duplicate: vi.fn(),
     clearSelection: vi.fn(),
     rotateBin: vi.fn(),
     applySuggestedSize: vi.fn(),
@@ -465,6 +466,15 @@ describe('SingleBinInspector', () => {
       fireEvent.click(screen.getByText('Delete'));
 
       expect(inspector.requestDelete).toHaveBeenCalled();
+    });
+
+    it('calls duplicate when the duplicate button is clicked', () => {
+      const inspector = createMockInspector();
+      render(<SingleBinInspector inspector={inspector} variant="desktop" />);
+
+      fireEvent.click(screen.getByText('Duplicate'));
+
+      expect(inspector.duplicate).toHaveBeenCalled();
     });
 
     it('calls moveToStaging when stash button is clicked', () => {

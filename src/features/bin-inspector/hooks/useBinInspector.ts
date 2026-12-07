@@ -27,7 +27,8 @@ import { clamp } from '@/shared/utils/math';
 import { isBinLocked, planBinRotation } from '@/shared/utils/binLocation';
 import { expandPairIds } from '@/shared/utils/binPairs';
 import { mlTracking } from '@/shared/analytics/useMLTracking';
-import type { GridUnits, HeightUnits, BinItem, LayerId } from '@/core/types';
+import { findBinById } from '@/shared/utils/entity';
+import type { BinId, GridUnits, HeightUnits, BinItem, LayerId } from '@/core/types';
 import {
   layerId as toLayerId,
   categoryId as toCategoryId,
@@ -72,7 +73,7 @@ export function useBinInspector(): UseBinInspectorReturn {
   const layout = useLayoutStore((state) => state.layout);
   const bedCapacityFor = useBinBedCapacity();
   const overhangSpanFor = useBinOverhangSpan();
-  const { updateBin, deleteBins, moveBinsToStaging } = useMutations();
+  const { updateBin, deleteBins, moveBinsToStaging, duplicateBin } = useMutations();
 
   const selectedBins = useMemo(
     () => layout.bins.filter((b) => selectedBinIds.includes(b.id)),
@@ -416,6 +417,26 @@ export function useBinInspector(): UseBinInspectorReturn {
     closeMobilePanel();
   }, [selectedBins, moveBinsToStaging, setSelectedBins, closeMobilePanel]);
 
+  const duplicate = useCallback(() => {
+    if (selectedBins.length === 0) return;
+    const copies: BinId[] = [];
+    const failures: string[] = [];
+    batch(() => {
+      for (const b of selectedBins) {
+        const result = duplicateBin(b.id);
+        if (isErr(result)) {
+          failures.push(getUserMessage(result.error));
+          continue;
+        }
+        copies.push(result.value);
+        const copy = findBinById(useLayoutStore.getState().layout, result.value);
+        if (copy) mlTracking.trackPlacement(copy, 'duplicate');
+      }
+    });
+    if (copies.length > 0) setSelectedBins(copies);
+    if (failures.length > 0) addToast(failures[0], 'error');
+  }, [selectedBins, duplicateBin, setSelectedBins, addToast]);
+
   const clearSelection = useCallback(() => {
     setSelectedBins([]);
   }, [setSelectedBins]);
@@ -556,6 +577,7 @@ export function useBinInspector(): UseBinInspectorReturn {
     confirmDelete: confirmDeleteAction,
     cancelDelete,
     moveToStaging,
+    duplicate,
     clearSelection,
     rotateBin,
     applySuggestedSize,

@@ -58,6 +58,8 @@ export interface UseBinInspectorReturn {
   confirmDelete: () => void;
   cancelDelete: () => void;
   moveToStaging: () => void;
+  /** Copies every selected bin into the nearest free spot and selects the copies. */
+  duplicate: () => void;
   clearSelection: () => void;
   rotateBin: () => boolean;
   applySuggestedSize: (size: { width: number; depth: number; height: number }) => boolean;
