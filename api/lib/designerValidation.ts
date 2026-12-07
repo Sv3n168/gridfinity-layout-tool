@@ -25,6 +25,7 @@ import {
   validateDividers,
   validateCellMask,
   validateCompartments,
+  validateFreeWalls,
 } from './designerCompartmentValidation.js';
 import { HEX_COLOR_REGEX, validateFeatureColors } from './designerColorValidation.js';
 import {
@@ -156,6 +157,7 @@ export const ALLOWED_PARAM_KEYS: ReadonlySet<string> = new Set<string>([
   'overhang',
   'slant',
   // Sub-objects (deep-validated below)
+  'freeWalls',
   'base',
   'compartments',
   'dividers', // legacy alternative to compartments
@@ -504,6 +506,9 @@ export function validateDesignerShare(
     if (divErr) return validationError('INVALID_PARAMS', divErr);
   }
   // If neither is present, that's fine (no compartments = single cell)
+
+  const freeWallErr = validateFreeWalls(params.freeWalls);
+  if (freeWallErr) return validationError('INVALID_PARAMS', freeWallErr);
 
   const labelErr = validateLabel(params.label);
   if (labelErr) return validationError('INVALID_PARAMS', labelErr);

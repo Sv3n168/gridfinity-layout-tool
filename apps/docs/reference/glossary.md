@@ -64,7 +64,7 @@ New to Gridfinity, or stuck on a word? Look it up here. This page explains the t
 
 **Eco plate**: a baseplate option that uses up to a third less filament. The bins hold only on the corner posts. See [Eco plates and stack printing](../baseplates/eco-and-stack-printing).
 
-**Experimental**: a label on features that are on for everyone but can still change, such as Workshop and <Ui k="binDesigner.slant.title" />. See [Labs](../settings/labs).
+**Experimental**: a label on features that are on for everyone but can still change, such as Workshop. See [Labs](../settings/labs).
 
 **Exploded view**: a 3D preview that moves the layers of a layout apart, so you can see each one. Press <kbd>E</kbd> in the layout editor. See [Work in layers](../layouts/layers).
 
@@ -134,7 +134,7 @@ New to Gridfinity, or stuck on a word? Look it up here. This page explains the t
 
 **Paint mode**: a way to place many bins of one size. Pick a size with the <Ui k="layers.sizeSelector" />, then drag on the grid. See [Place and edit bins](../layouts/placing-bins).
 
-**Places**: a Labs feature. You list what each bin holds, then find it in any layout from the command palette. See [Labs](../settings/labs).
+**Places**: you list what each bin holds, then find it in any layout from the command palette. See [Find what your bins hold](../layouts/organizing-layouts#find-what-your-bins-hold).
 
 **Print bed**: the build plate of your printer. A bin or a baseplate larger than the print bed size splits into pieces. See [Fitting the print bed](../concepts/print-bed-fit).
 

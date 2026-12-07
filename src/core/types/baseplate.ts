@@ -1,3 +1,4 @@
+import type { DowelShape } from '@/shared/constants/dowelConnector';
 import type { Mm, GridUnits } from '@gridfinity/branded-types';
 import type { FractionalEdge } from './drawerOutline';
 /** Nine-point padding distribution anchor. First letter = vertical (t/m/b),
@@ -268,7 +269,9 @@ export interface StoredBaseplateParams {
    * and ships a separate top-insert snap clip (a "staple") whose barbs catch the
    * pocket ledges. Only meaningful when `connectorNubs` is true.
    */
-  readonly connectorStyle?: 'dovetail' | 'puzzle' | 'dovetailKey' | 'snapClip';
+  readonly connectorStyle?: 'dovetail' | 'puzzle' | 'dovetailKey' | 'snapClip' | 'dowel';
+  /** Pin shape for the 'dowel' style; undefined picks one the plate has room for. */
+  readonly connectorDowelShape?: DowelShape;
   /**
    * Cut the seam slot on the plate's exterior edges as well as on the join seams
    * between split pieces, so each piece is a standard 42mm-grid tile that can

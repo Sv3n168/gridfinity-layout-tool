@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { SingleBinInspector } from '@/features/bin-inspector';
 import type { UseBinInspectorReturn } from '@/features/bin-inspector';
 import { createTestBin, createTestLayout, resetAllStores } from '@/test/testUtils';
-import { useHalfGridModeStore, useLabsStore } from '@/core/store';
+import { useHalfGridModeStore } from '@/core/store';
 import { STAGING_ID } from '@/core/constants';
 import { binId, categoryId, gridUnits, heightUnits, layerId } from '@/core/types';
 import type { Category, Layer } from '@/core/types';
@@ -83,6 +83,7 @@ describe('SingleBinInspector', () => {
     moveToLayer: vi.fn(),
     requestDelete: vi.fn(),
     moveToStaging: vi.fn(),
+    duplicate: vi.fn(),
     clearSelection: vi.fn(),
     rotateBin: vi.fn(),
     applySuggestedSize: vi.fn(),
@@ -102,8 +103,7 @@ describe('SingleBinInspector', () => {
   });
 
   describe('contents', () => {
-    it('lists what the bin holds while the places flag is on', () => {
-      useLabsStore.getState().enableFeature('places');
+    it('lists what the bin holds', () => {
       const bin = { ...mockBin, items: [{ id: 'i1', name: 'M3 nuts' }] };
       const updateItems = vi.fn();
       render(
@@ -118,7 +118,6 @@ describe('SingleBinInspector', () => {
     });
 
     it('keeps an unsaved item with the bin it was typed for', () => {
-      useLabsStore.getState().enableFeature('places');
       const updateItems = vi.fn();
       const { rerender } = render(
         <SingleBinInspector
@@ -137,7 +136,6 @@ describe('SingleBinInspector', () => {
     });
 
     it('saves an edited item to its own bin when another bin is pressed', () => {
-      useLabsStore.getState().enableFeature('places');
       const bin = { ...mockBin, items: [{ id: 'i1', name: 'Nuts' }] };
       const updateItems = vi.fn();
       render(
@@ -150,22 +148,16 @@ describe('SingleBinInspector', () => {
       fireEvent.pointerDown(document.body);
       expect(updateItems).toHaveBeenCalledWith([{ id: 'i1', name: 'Wing nuts' }]);
     });
-
-    it('leaves the section out while the flag is off', () => {
-      useLabsStore.getState().disableFeature('places');
-      render(<SingleBinInspector inspector={createMockInspector()} variant="desktop" />);
-      expect(screen.queryByText('Contents')).toBeNull();
-    });
   });
 
   describe('slant', () => {
-    it('offers a slant, marked experimental, on desktop and mobile', () => {
+    it('offers a slant on desktop and mobile', () => {
       for (const variant of ['desktop', 'mobile'] as const) {
         const { unmount } = render(
           <SingleBinInspector inspector={createMockInspector()} variant={variant} />
         );
         expect(screen.getByRole('switch', { name: /^Slant/ })).toBeInTheDocument();
-        expect(screen.getByText('Experimental')).toBeInTheDocument();
+        expect(screen.queryByText('Experimental')).not.toBeInTheDocument();
         unmount();
       }
     });
@@ -474,6 +466,15 @@ describe('SingleBinInspector', () => {
       fireEvent.click(screen.getByText('Delete'));
 
       expect(inspector.requestDelete).toHaveBeenCalled();
+    });
+
+    it('calls duplicate when the duplicate button is clicked', () => {
+      const inspector = createMockInspector();
+      render(<SingleBinInspector inspector={inspector} variant="desktop" />);
+
+      fireEvent.click(screen.getByText('Duplicate'));
+
+      expect(inspector.duplicate).toHaveBeenCalled();
     });
 
     it('calls moveToStaging when stash button is clicked', () => {

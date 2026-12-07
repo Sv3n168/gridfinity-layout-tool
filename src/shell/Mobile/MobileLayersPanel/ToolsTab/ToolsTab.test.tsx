@@ -78,4 +78,14 @@ describe('ToolsTab', () => {
     expect(useInteractionStore.getState().gapSelectArmed).toBe(true);
     expect(useMobileStore.getState().activeMobilePanel).toBeNull();
   });
+
+  it('offers no gap picker in the hub, which has no community search', () => {
+    document.documentElement.setAttribute('data-pf-hub', 'gridfinity');
+    try {
+      render(<ToolsTab />);
+      expect(screen.queryByTestId('mobile-tools-find-bins-that-fit')).not.toBeInTheDocument();
+    } finally {
+      document.documentElement.removeAttribute('data-pf-hub');
+    }
+  });
 });

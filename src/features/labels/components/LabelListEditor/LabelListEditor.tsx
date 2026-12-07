@@ -13,6 +13,8 @@ import {
 } from '../../store/labelListStore';
 import type { LabelEntry } from '../../store/labelListStore';
 import { parseLabelList } from '../../utils/parseLabelList';
+import { labelsFromLayout } from '../../utils/labelsFromLayout';
+import { useLayoutStore } from '@/core/store';
 import type { LabelPlan } from '../../utils/planLabel';
 import { LabelPreview } from '../LabelPreview';
 
@@ -28,6 +30,19 @@ export function LabelListEditor({ plans, measurer }: LabelListEditorProps) {
   );
   const [draft, setDraft] = useState('');
   const [listFull, setListFull] = useState(false);
+  const [fromLayout, setFromLayout] = useState<{ count: number } | null>(null);
+
+  const addFromLayout = (): void => {
+    const rows = labelsFromLayout(useLayoutStore.getState().layout);
+    if (rows.length > LABEL_LIST_MAX - entries.length) {
+      setListFull(true);
+      setFromLayout(null);
+      return;
+    }
+    if (rows.length > 0) addEntries(rows);
+    setListFull(false);
+    setFromLayout({ count: rows.length });
+  };
 
   const addDraft = (): void => {
     const rows = parseLabelList(draft);
@@ -63,6 +78,16 @@ export function LabelListEditor({ plans, measurer }: LabelListEditorProps) {
           <Button size="sm" variant="secondary" onClick={addDraft} disabled={draft.trim() === ''}>
             {t('labels.paste.add')}
           </Button>
+          <Button size="sm" variant="ghost" onClick={addFromLayout}>
+            {t('labels.fromLayout')}
+          </Button>
+          {fromLayout !== null && (
+            <span role="status" className="text-xs text-content-tertiary">
+              {fromLayout.count === 0
+                ? t('labels.fromLayout.none')
+                : t('labels.fromLayout.added', { count: fromLayout.count })}
+            </span>
+          )}
           {listFull && (
             <span role="status" className="text-xs text-warning">
               {t('labels.paste.full', { max: LABEL_LIST_MAX })}

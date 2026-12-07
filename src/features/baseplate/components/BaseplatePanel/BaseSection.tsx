@@ -48,7 +48,14 @@ import { PanelSection } from '@/shared/components/PanelSection';
 import { SettingsRow } from '@/shared/components/SettingsRow';
 import { FeatureToggle } from '@/shared/components/FeatureToggle';
 import { LabelInfo } from '@/shared/components/InfoDot';
-import { SegmentedControl, SliderInput } from '@/design-system';
+import { SegmentedControl, Select, SliderInput } from '@/design-system';
+import {
+  DOWEL_SHAPES,
+  dowelFitForPlate,
+  isDowelShape,
+  type DowelFit,
+  type DowelShape,
+} from '@/shared/constants/dowelConnector';
 import { useBaseplatePageStore } from '../../store/baseplatePageStore';
 import { CornerRadiusControl } from './CornerRadiusControl';
 import { ConnectorSampleButton } from './ConnectorSampleButton';
@@ -159,6 +166,18 @@ export function BaseSection() {
     });
   };
 
+  // Stacking strips magnets and the floor, so the dowel's rib is the bare profile then.
+  const dowelFitFor = (shape: DowelShape | undefined): DowelFit =>
+    dowelFitForPlate({
+      ...baseplateParams,
+      magnetHoles: stackEnabled ? false : baseplateParams.magnetHoles,
+      solidFloor: stackEnabled ? false : baseplateParams.solidFloor,
+      lowProfileBase,
+      screwPadThicknessMm: screwPadMm,
+      connectorDowelShape: shape,
+    });
+  const dowelFit = dowelFitFor(baseplateParams.connectorDowelShape);
+
   const summaryParts: string[] = [];
   if (!stackEnabled && baseplateParams.magnetHoles) {
     summaryParts.push(`ø${baseplateParams.magnetDiameter}mm × ${baseplateParams.magnetDepth}mm`);
@@ -188,13 +207,16 @@ export function BaseSection() {
                   ? (baseplateParams.connectorStyle ?? 'dovetail')
                   : 'none'
             }
-            disabledOptions={
-              stackEnabled
+            disabledOptions={{
+              ...(stackEnabled
                 ? { snapClip: t('baseplate.connectors.snapClipNoStack') }
                 : !snapClipFitsPlate(baseplateParams, lowProfileBase, nozzleSizeMm, screwPadMm)
                   ? { snapClip: t('baseplate.connectors.snapClipTooThin') }
-                  : undefined
-            }
+                  : {}),
+              ...(dowelFitFor(undefined).viable
+                ? {}
+                : { dowel: t('baseplate.connectors.dowelTooThin') }),
+            }}
             onChange={(v: ConnectorChoice) => {
               if (v === 'none') {
                 updateParams({ connectorNubs: false, connectorStyle: undefined });
@@ -204,12 +226,45 @@ export function BaseSection() {
               updateParams({
                 connectorNubs: true,
                 connectorStyle:
-                  v === 'dovetailKey' || v === 'snapClip' || v === 'puzzle' ? v : undefined,
+                  v === 'dovetailKey' || v === 'snapClip' || v === 'puzzle' || v === 'dowel'
+                    ? v
+                    : undefined,
               });
             }}
             renderExpanded={(style) =>
               style === 'none' ? null : (
                 <div className="space-y-3">
+                  {style === 'dowel' && (
+                    <>
+                      <SettingsRow label={t('baseplate.dowel.shape')}>
+                        <Select
+                          size="sm"
+                          value={baseplateParams.connectorDowelShape ?? 'auto'}
+                          aria-label={t('baseplate.dowel.shape')}
+                          options={[
+                            { id: 'auto', name: t('baseplate.dowel.auto') },
+                            ...DOWEL_SHAPES.map((shape) => ({
+                              id: shape,
+                              name: t(`baseplate.dowel.${shape}`),
+                              disabled: !dowelFitFor(shape).viable,
+                            })),
+                          ]}
+                          onValueChange={(v: string) =>
+                            updateParam('connectorDowelShape', isDowelShape(v) ? v : undefined)
+                          }
+                        />
+                      </SettingsRow>
+                      {dowelFit.viable && (
+                        <p className="text-label leading-relaxed text-content-tertiary">
+                          {t(`baseplate.dowel.${dowelFit.shape}`)} ·{' '}
+                          {t('baseplate.dowel.summary', {
+                            size: dowelFit.sizeMm.toFixed(1),
+                            length: dowelFit.pinLengthMm.toFixed(0),
+                          })}
+                        </p>
+                      )}
+                    </>
+                  )}
                   <SettingsRow
                     label={t('baseplate.connectorFit.label')}
                     info={t('baseplate.connectorFit.info')}
@@ -273,7 +328,7 @@ export function BaseSection() {
                       )
                     }
                   />
-                  <ConnectorSampleButton />
+                  {style !== 'dowel' && <ConnectorSampleButton />}
                   {nozzleSizeMm > NOZZLE_BASELINE && (
                     <p className="text-label leading-relaxed text-content-tertiary">
                       {t('baseplate.connectorNozzleNotice', { nozzle: nozzleSizeMm })}

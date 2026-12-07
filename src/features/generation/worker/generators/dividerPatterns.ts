@@ -324,7 +324,8 @@ export function planDividerPatterns(
   const segments = interiorDividerSegments(params, innerW, innerD, dividerHeight).filter(
     // A pattern is cut into the wall FACE, which a lean turns into a
     // non-vertical plane the cutter cannot follow.
-    (seg) => seg.leanDeg === 0
+    // A shortened divider falls below the band the elements were fitted to.
+    (seg) => seg.leanDeg === 0 && seg.topZ >= dividerHeight
   );
   if (segments.length === 0) return null;
 

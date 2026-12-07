@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { CONNECTOR_STYLES, FRACTIONAL_EDGES, PADDING_ANCHORS } from './baseplateValidation.js';
+import { CONNECTOR_STYLES, DOWEL_SHAPES, FRACTIONAL_EDGES, PADDING_ANCHORS } from './baseplateValidation.js';
+import { DOWEL_SHAPES as CLIENT_DOWEL_SHAPES } from '@/shared/constants/dowelConnector';
 import { PADDING_ANCHOR_VALUES } from '@/core/baseplateDefaults';
 import { BASEPLATE_CONNECTOR_STYLES } from '@/shared/types/bin';
 import type { FractionalEdge } from '@/core/types';
@@ -17,6 +18,10 @@ describe('baseplate enum mirrors', () => {
 
   it('connector styles match the client', () => {
     expect([...CONNECTOR_STYLES].sort()).toEqual([...BASEPLATE_CONNECTOR_STYLES].sort());
+  });
+
+  it('dowel shapes match the client', () => {
+    expect([...DOWEL_SHAPES].sort()).toEqual([...CLIENT_DOWEL_SHAPES].sort());
   });
 
   it('fractional edges match the client type', () => {

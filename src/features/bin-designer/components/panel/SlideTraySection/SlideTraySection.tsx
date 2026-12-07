@@ -9,18 +9,9 @@
  * When the bin cannot carry a tray at all the toggle is disabled with the
  * reason, rather than letting a user switch the feature on and watch nothing
  * appear.
- *
- * The `sliding_tray` gate lives here rather than at the mount site: this
- * section is the only thing in the app that can set `slide.enabled`, so gating
- * the component itself keeps a future second mount point from reopening the
- * feature while it is unfinished. The gate is its own component so that
- * `useSlideTraySection` — which subscribes to the whole `params` object and
- * re-resolves the slide geometry on every edit — does not run for the users
- * who cannot see the section.
  */
 
 import { useTranslation } from '@/i18n';
-import { useFeatureFlag } from '@/shared/hooks/useFeatureFlag';
 import { PanelSection } from '@/shared/components/PanelSection';
 import { FeatureToggle } from '../FeatureToggle';
 import { StepperField } from '../shared';
@@ -32,13 +23,11 @@ import type { SlideRailMount } from '@/features/bin-designer/types';
 const MOUNTS: readonly SlideRailMount[] = ['interior', 'rim'];
 
 export function SlideTraySection() {
-  // The gate also owns the PanelSection wrapper: rendering the wrapper around a
-  // null child would leave an empty hairline band in the page's divide-y stack.
-  return useFeatureFlag('sliding_tray') ? (
+  return (
     <PanelSection helpTarget="bd-slide-tray">
       <SlideTrayControls />
     </PanelSection>
-  ) : null;
+  );
 }
 
 function SlideTrayControls() {

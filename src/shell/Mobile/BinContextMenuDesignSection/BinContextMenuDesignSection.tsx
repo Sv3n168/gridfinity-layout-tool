@@ -1,6 +1,7 @@
 import { ContextMenuItem, ContextMenuDivider } from '@/shared/components/ContextMenu';
 import { useLinkedDesign, useBinLinking, useLinkingStore } from '@/features/design-linking';
 import { useTranslation } from '@/i18n';
+import { useLayoutStore } from '@/core/store';
 import type { Bin } from '@/core/types';
 
 interface BinContextMenuDesignSectionProps {
@@ -17,7 +18,16 @@ export function BinContextMenuDesignSection({ bin, onClose }: BinContextMenuDesi
 
   // Design linking hooks
   const { linkedDesign, hasLink } = useLinkedDesign(bin.linkedDesignId);
-  const { editLinkedDesign, showCreateDesignDialog, unlinkBin } = useBinLinking();
+  const { editLinkedDesign, showCreateDesignDialog, unlinkBin, makeUniqueDesign } = useBinLinking();
+  const sharedCount = useLayoutStore(
+    (s) => s.layout.bins.filter((b) => bin.linkedDesignId !== undefined && b.linkedDesignId === bin.linkedDesignId).length
+  );
+  const canMakeUnique = linkedDesign !== null && linkedDesign.kind === undefined && sharedCount > 1;
+
+  const handleMakeUnique = () => {
+    void makeUniqueDesign(bin.id);
+    onClose();
+  };
   const showLinkDesignDialog = useLinkingStore((state) => state.showLinkDesignDialog);
 
   const handleEditDesign = () => {
@@ -67,6 +77,17 @@ export function BinContextMenuDesignSection({ bin, onClose }: BinContextMenuDesi
             label={t('designLinking.menu.editDesign')}
             onClick={handleEditDesign}
           />
+          {canMakeUnique && (
+            <ContextMenuItem
+              icon={
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h10v10H8zM6 15H4V5h10v2" />
+                </svg>
+              }
+              label={t('designLinking.makeUnique.action')}
+              onClick={handleMakeUnique}
+            />
+          )}
           <ContextMenuItem
             icon={
               <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">

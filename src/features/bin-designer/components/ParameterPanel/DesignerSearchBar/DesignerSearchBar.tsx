@@ -3,7 +3,6 @@ import { useShallow } from 'zustand/react/shallow';
 import { Input, IconButton, SearchIcon, XIcon } from '@/design-system';
 import { useTranslation } from '@/i18n';
 import { SubHeader } from '@/shared/components/PanelText';
-import { useFeatureFlag } from '@/shared/hooks/useFeatureFlag';
 import { useDesignerStore } from '@/features/bin-designer/store';
 import { jumpToDesignerControl } from '@/features/bin-designer/settingsManifest';
 import { selectCanStartScan } from '@/features/bin-designer/utils/startScan';
@@ -50,13 +49,12 @@ export function DesignerSearchBar({ viewMode, bedFitShown }: DesignerSearchBarPr
   const { style, hasText } = useDesignerStore(
     useShallow((s) => ({ style: s.params.style, hasText: binHasText(s.params) }))
   );
-  const slideTrayEnabled = useFeatureFlag('sliding_tray');
   const scanAvailable = useDesignerStore(selectCanStartScan);
   // Memoized so the search hook's `useMemo` isn't defeated by a fresh object
   // every render.
   const ctx = useMemo(
-    () => ({ style, hasText, bedFitShown, viewMode, slideTrayEnabled, scanAvailable }),
-    [style, hasText, bedFitShown, viewMode, slideTrayEnabled, scanAvailable]
+    () => ({ style, hasText, bedFitShown, viewMode, scanAvailable }),
+    [style, hasText, bedFitShown, viewMode, scanAvailable]
   );
 
   const [query, setQuery] = useState('');

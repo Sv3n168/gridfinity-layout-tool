@@ -5,6 +5,7 @@
  * This barrel export allows other features (e.g., generation) to
  * depend on these types without a cross-feature import violation.
  */
+import type { DowelShape } from '@/shared/constants/dowelConnector';
 import type {
   DrawerOutline,
   MagnetAnchor,
@@ -29,6 +30,7 @@ export type {
   LipTipStyle,
   BinStyle,
   CompartmentConfig,
+  FreeWall,
   StashedCompartment,
   ScoopConfig,
   ScoopStyle,
@@ -384,8 +386,11 @@ export {
   compartmentTabEligible,
   compartmentTabXSpan,
   dividerFootDrift,
+  dividerOverrideHeight,
   findPairAwareRuns,
   hasDividerLean,
+  hasShortenedDivider,
+  lowestDividerHeight,
   getCompartmentBounds,
   isRectangularCompartment,
   overrideKey,
@@ -440,6 +445,7 @@ export const BASEPLATE_CONNECTOR_STYLES = [
   'puzzle',
   'dovetailKey',
   'snapClip',
+  'dowel',
 ] as const;
 
 export type BaseplateConnectorStyle = (typeof BASEPLATE_CONNECTOR_STYLES)[number];
@@ -459,7 +465,7 @@ export {
  * wall and break the drawer fit.
  */
 export function isSeatedConnectorStyle(style: BaseplateConnectorStyle | undefined): boolean {
-  return style === 'dovetailKey' || style === 'snapClip';
+  return style === 'dovetailKey' || style === 'snapClip' || style === 'dowel';
 }
 
 /**
@@ -737,6 +743,8 @@ export interface ResolvedBaseplateParams {
    * ("staple") whose barbs catch the ledges.
    */
   readonly connectorStyle?: BaseplateConnectorStyle;
+  /** Pin shape for `connectorStyle: 'dowel'`; undefined picks one that fits (`dowelFit`). */
+  readonly connectorDowelShape?: DowelShape;
   /**
    * Cut the seam slot on the plate's EXTERIOR edges too, not just on the join
    * seams between split pieces. Every piece then reads as a

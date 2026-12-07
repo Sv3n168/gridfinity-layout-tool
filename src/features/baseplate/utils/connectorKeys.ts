@@ -11,6 +11,7 @@
  * and the 3D preview never disagree.
  */
 
+import { dowelFitForPlate } from '@/shared/constants/dowelConnector';
 import type { ResolvedBaseplateParams } from '@/shared/types/bin';
 import { hasMarginSeamKeys } from '@/shared/types/bin';
 import type { BaseplateTiling } from '../types/tiling';
@@ -62,9 +63,13 @@ export function interiorBoundaryOffsetsMm(
 
 /** Styles that ship a separate part seated at every seam junction. */
 function hasSeatedConnector(params: ResolvedBaseplateParams): boolean {
+  // A plate with no room for a dowel cuts no holes, so it needs no pins.
+  if (params.connectorStyle === 'dowel' && !dowelFitForPlate(params).viable) return false;
   return (
     params.connectorNubs === true &&
-    (params.connectorStyle === 'dovetailKey' || params.connectorStyle === 'snapClip')
+    (params.connectorStyle === 'dovetailKey' ||
+      params.connectorStyle === 'snapClip' ||
+      params.connectorStyle === 'dowel')
   );
 }
 

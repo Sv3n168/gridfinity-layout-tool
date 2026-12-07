@@ -156,6 +156,8 @@ export const DIVIDER_OFFSET_MAX_MM = 200;
 /** Absolute schema bound. The reachable lean is much smaller and bin-dependent
  *  (see `getDividerGeometry`). */
 export const DIVIDER_RAKE_MAX_DEG = 80;
+/** Mirrored in `api/lib/designerCompartmentValidation.ts`. */
+export const DIVIDER_HEIGHT_MAX_MM = 500;
 
 export type DividerOverrideValidationError =
   | 'unordered-pair'
@@ -167,6 +169,7 @@ export type DividerOverrideValidationError =
   | 'offset-out-of-bounds'
   | 'rake-not-finite'
   | 'rake-out-of-bounds'
+  | 'height-out-of-bounds'
   | 'duplicate-pair';
 
 /**
@@ -183,7 +186,7 @@ export function validateDividerOverride(
   config: CompartmentConfig,
   override: DividerOverride
 ): DividerOverrideValidationError | null {
-  const { compartmentA, compartmentB, offsetStart, offsetEnd, rakeDeg } = override;
+  const { compartmentA, compartmentB, offsetStart, offsetEnd, rakeDeg, heightMm } = override;
   if (compartmentA === compartmentB) return 'self-pair';
   if (compartmentA >= compartmentB) return 'unordered-pair';
   const ids = new Set(config.cells);
@@ -198,6 +201,12 @@ export function validateDividerOverride(
   if (rakeDeg !== undefined) {
     if (!Number.isFinite(rakeDeg)) return 'rake-not-finite';
     if (Math.abs(rakeDeg) > DIVIDER_RAKE_MAX_DEG) return 'rake-out-of-bounds';
+  }
+  if (
+    heightMm !== undefined &&
+    (!Number.isFinite(heightMm) || heightMm < 0 || heightMm > DIVIDER_HEIGHT_MAX_MM)
+  ) {
+    return 'height-out-of-bounds';
   }
   if (!compartmentsAreAdjacent(config, compartmentA, compartmentB)) {
     return 'non-adjacent-compartments';
@@ -325,6 +334,38 @@ export function dividerFootDrift(
   const rake = override?.rakeDeg ?? 0;
   if (rake === 0 || dividerHeight <= 0) return 0;
   return dividerHeight * Math.tan((rake * Math.PI) / 180);
+}
+
+/** Mirrors `MIN_COMPARTMENT_DIVIDER_HEIGHT`; a lower wall is a ridge the slicer drops. */
+export const MIN_SINGLE_DIVIDER_HEIGHT = 2;
+
+/** Resolved height of one divider: its own `heightMm`, capped by the bin-wide divider height. */
+export function dividerOverrideHeight(
+  override: { readonly heightMm?: number } | undefined,
+  dividerHeight: number
+): number {
+  const h = override?.heightMm;
+  if (h === undefined || !Number.isFinite(h)) return dividerHeight;
+  return Math.min(dividerHeight, Math.max(MIN_SINGLE_DIVIDER_HEIGHT, h));
+}
+
+export function lowestDividerHeight(
+  config: { readonly dividerOverrides?: readonly DividerOverride[] },
+  dividerHeight: number
+): number {
+  return (config.dividerOverrides ?? []).reduce(
+    (low, o) => Math.min(low, dividerOverrideHeight(o, dividerHeight)),
+    dividerHeight
+  );
+}
+
+export function hasShortenedDivider(
+  config: { readonly dividerOverrides?: readonly DividerOverride[] },
+  dividerHeight: number
+): boolean {
+  return (config.dividerOverrides ?? []).some(
+    (o) => dividerOverrideHeight(o, dividerHeight) < dividerHeight
+  );
 }
 
 export function hasDividerLean(config: {

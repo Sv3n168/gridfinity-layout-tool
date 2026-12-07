@@ -22,7 +22,7 @@ graph TB
 
 - **FeatureCard** - One flag's card and toggle
 - **EarlyAccessBadge** - The "Early access" chip
-- **EngineSelector** - Segmented control over the 3D-engine kernel flag (`brepkit_kernel`); replaces `FeatureCard` UI for it
+- **EngineSelector** - Segmented control over the 3D-engine kernel flag (`brepkit_kernel`); an ordinary preference shown in the General settings tab rather than a Labs card
 
 ## Current Flags
 
@@ -30,8 +30,6 @@ graph TB
 | ---------------------- | ------------------------------------------------------------------ |
 | `brepkit_kernel`       | Alternative 3D geometry engine (BrepKit), driven by EngineSelector |
 | `show_generation_perf` | Per-stage generation timing overlay in the bin designer            |
-| `sliding_tray`         | Rail-and-tray sliding insert in the bin designer's Walls section   |
-| `places`               | Bin contents, Find across layouts, and folders as places           |
 
 Kernel selection priority in `BridgeManager`/`WorkerPoolManager` is `brepkit > default (occt-wasm)`.
 

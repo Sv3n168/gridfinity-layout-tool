@@ -5,6 +5,7 @@
  * alongside `previousParams` for undo.
  */
 
+import { DOWEL_SHAPES } from '@/shared/constants/dowelConnector';
 import { z } from 'zod';
 import { ok } from '@/core/result';
 import { clamp } from '@/shared/utils/math';
@@ -45,6 +46,7 @@ const payloadSchema = z.object({
     wholeCellsOnly: z.boolean().optional(),
     connectorNubs: z.boolean().optional(),
     connectorStyle: z.enum(BASEPLATE_CONNECTOR_STYLES).optional(),
+    connectorDowelShape: z.enum(DOWEL_SHAPES).optional(),
     lightweight: z.boolean().optional(),
     ecoPlate: z.boolean().optional(),
     solidFloor: z.boolean().optional(),

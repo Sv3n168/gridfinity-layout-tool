@@ -783,6 +783,8 @@ export function CutoutWorkspace() {
           pending={stlImport.pending}
           importing={stlImport.importing}
           placing={stlImport.placing}
+          fitBin={stlImport.fitBin}
+          onFitBinChange={stlImport.setFitBin}
           onRotate={stlImport.setAxisRotation}
           onPlace={stlImport.place}
           onCancel={stlImport.cancel}

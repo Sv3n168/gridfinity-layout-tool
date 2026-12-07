@@ -14,6 +14,17 @@ import type { WhatsNewEntry } from './types';
  */
 export const WHATS_NEW_ENTRIES: WhatsNewEntry[] = [
   {
+    id: 'out-of-labs-tray-places-engine',
+    date: '2026-11-18',
+    kind: 'improved',
+    featured: true,
+    title: { en: 'Sliding trays, bin contents and the faster engine are out of Labs' },
+    body: {
+      en: 'The sliding tray sits in the designer for every bin that can carry a rail; print the fit sample before a full tray. Listing what each bin holds and finding it across every drawer is always on. Slanted bins are no longer marked Experimental, and the 3D engine is an ordinary setting under Performance.',
+    },
+    action: { kind: 'openTool', tool: 'designer' },
+  },
+  {
     id: 'labels-for-label-makers',
     date: '2026-11-17',
     kind: 'new',
@@ -340,9 +351,8 @@ export const WHATS_NEW_ENTRIES: WhatsNewEntry[] = [
     featured: true,
     title: { en: 'Find what your bins hold' },
     body: {
-      en: 'List what each bin holds in the inspector, or paste a whole list at once. Then search for any of it from the command palette (Ctrl/Cmd+K) or the layouts sheet on a phone, and jump straight to the bin, in whichever drawer it sits. Folders can become places, areas and storage units, and the header shows where the open drawer lives. Turn it on under Labs.',
+      en: 'List what each bin holds in the inspector, or paste a whole list at once. Then search for any of it from the command palette (Ctrl/Cmd+K) or the layouts sheet on a phone, and jump straight to the bin, in whichever drawer it sits. Folders can become places, areas and storage units, and the header shows where the open drawer lives.',
     },
-    labs: 'places',
   },
   {
     id: 'bins-rest-on-bins-below',

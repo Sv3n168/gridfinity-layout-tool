@@ -470,6 +470,21 @@ describe('GridToolbar', () => {
       expect(container.querySelector('[aria-haspopup="menu"]')).toHaveFocus();
     });
 
+    it('is absent in the hub, inline and in the overflow menu', () => {
+      document.documentElement.setAttribute('data-pf-hub', 'gridfinity');
+      try {
+        const { container, rerender } = render(<GridToolbar {...defaultProps} />);
+        expect(screen.queryByTestId('toolbar-find-bins-that-fit')).not.toBeInTheDocument();
+
+        rerender(<GridToolbar {...defaultProps} isNarrowToolbar />);
+        fireEvent.click(container.querySelector('[aria-haspopup="menu"]') as HTMLElement);
+        expect(screen.getByRole('menu')).toBeInTheDocument();
+        expect(screen.queryByTestId('toolbar-overflow-find-bins-that-fit')).not.toBeInTheDocument();
+      } finally {
+        document.documentElement.removeAttribute('data-pf-hub');
+      }
+    });
+
     it('stays inline on a narrow toolbar with one layer, which has no overflow menu', () => {
       const { container } = render(
         <GridToolbar {...defaultProps} layers={[mockLayers[0]]} isNarrowToolbar />

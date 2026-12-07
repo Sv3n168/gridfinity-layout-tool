@@ -337,6 +337,9 @@ export function validateCompartments(compartments: unknown): string | null {
       if (o.rakeDeg !== undefined && (!isNumber(o.rakeDeg) || !inRange(o.rakeDeg, -80, 80))) {
         return `compartments.dividerOverrides[${i}].rakeDeg must be -80..80`;
       }
+      if (o.heightMm !== undefined && (!isNumber(o.heightMm) || !inRange(o.heightMm, 0, 500))) {
+        return `compartments.dividerOverrides[${i}].heightMm must be 0..500`;
+      }
       const key = `${o.compartmentA}|${o.compartmentB}`;
       if (seenPairs.has(key)) {
         return `compartments.dividerOverrides has duplicate pair ${key}`;
@@ -516,4 +519,31 @@ function compartmentsAreAdjacent(
     }
   }
   return false;
+}
+
+/** Mirrors `FREE_WALL_LIMITS` in `src/features/bin-designer/utils/freeWalls.ts`. */
+const FREE_WALL_MAX_COUNT = 32;
+
+export function validateFreeWalls(walls: unknown): string | null {
+  if (walls === undefined) return null;
+  if (!Array.isArray(walls)) return 'freeWalls must be an array';
+  if (walls.length > FREE_WALL_MAX_COUNT) return `freeWalls allows at most ${FREE_WALL_MAX_COUNT}`;
+  for (let i = 0; i < walls.length; i++) {
+    const w: unknown = walls[i];
+    if (!isObject(w)) return `freeWalls[${i}] must be an object`;
+    if (typeof w.id !== 'string' || w.id.length === 0 || w.id.length > 64) {
+      return `freeWalls[${i}].id must be a short string`;
+    }
+    for (const key of ['x0', 'y0', 'x1', 'y1'] as const) {
+      const v = w[key];
+      if (!isNumber(v) || !inRange(v, 0, 1000)) return `freeWalls[${i}].${key} must be 0..1000`;
+    }
+    if (!isNumber(w.heightMm) || !inRange(w.heightMm, 2, 500)) {
+      return `freeWalls[${i}].heightMm must be 2..500`;
+    }
+    if (!isNumber(w.thicknessMm) || !inRange(w.thicknessMm, 0.4, 10)) {
+      return `freeWalls[${i}].thicknessMm must be 0.4..10`;
+    }
+  }
+  return null;
 }

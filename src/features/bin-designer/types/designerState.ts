@@ -39,6 +39,7 @@ import type {
   CompartmentColorScope,
   CompartmentConfig,
   DividerOverride,
+  FreeWall,
   ScoopConfig,
 } from './compartments';
 import type { InteriorCard } from './interior';
@@ -270,7 +271,13 @@ export interface DesignerState {
   ) => void;
   setDividerOverrides: (overrides: readonly DividerOverride[]) => void;
   removeDividerOverride: (compartmentA: number, compartmentB: number) => void;
+  setDividerHeights: (
+    pairs: readonly { readonly a: number; readonly b: number }[],
+    heightMm: number | undefined
+  ) => void;
   clearDividerOverrides: () => void;
+  /** Whole-list write: a drag or a typed value is one undo step. */
+  setFreeWalls: (walls: readonly FreeWall[]) => void;
 
   // Text style actions (engraved text on label tabs and cutouts)
   setTextDefaults: (partial: Partial<TextStyleDefaults>) => void;

@@ -68,7 +68,7 @@ describe('ConnectorPicker', () => {
         <ConnectorPicker
           value="none"
           onChange={vi.fn()}
-          disabledOptions={{ snapClip: 'No stacking' }}
+          disabledOptions={{ snapClip: 'No stacking', dowel: 'No floor' }}
         />
       );
       const snap = screen.getByRole('radio', { name: 'baseplate.connectorStyle.snapClip' });
@@ -83,7 +83,7 @@ describe('ConnectorPicker', () => {
         <ConnectorPicker
           value="none"
           onChange={onChange}
-          disabledOptions={{ snapClip: 'No stacking' }}
+          disabledOptions={{ snapClip: 'No stacking', dowel: 'No floor' }}
         />
       );
       fireEvent.click(screen.getByRole('radio', { name: 'baseplate.connectorStyle.snapClip' }));
@@ -96,7 +96,7 @@ describe('ConnectorPicker', () => {
         <ConnectorPicker
           value="dovetailKey"
           onChange={onChange}
-          disabledOptions={{ snapClip: '' }}
+          disabledOptions={{ snapClip: '', dowel: '' }}
         />
       );
       expect(
@@ -108,13 +108,13 @@ describe('ConnectorPicker', () => {
 
     it('skips disabled options in keyboard navigation', () => {
       const onChange = vi.fn();
-      // From dovetailKey, ArrowDown would land on snapClip — but it's disabled,
-      // so it wraps to the first selectable option instead.
+      // From dovetailKey, ArrowDown would land on snapClip, then dowel — both
+      // disabled, so it wraps to the first selectable option instead.
       render(
         <ConnectorPicker
           value="dovetailKey"
           onChange={onChange}
-          disabledOptions={{ snapClip: 'No stacking' }}
+          disabledOptions={{ snapClip: 'No stacking', dowel: 'No floor' }}
         />
       );
       fireEvent.keyDown(screen.getByRole('radiogroup'), { key: 'ArrowDown' });

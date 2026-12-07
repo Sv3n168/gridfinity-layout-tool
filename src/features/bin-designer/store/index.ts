@@ -10,6 +10,7 @@ export {
   registryOverhangFields,
   registrySplitFields,
   registrySlantFields,
+  registryParamsEntry,
   removeRegistryEntry,
   rebuildRegistry,
 } from './customBinRegistry';

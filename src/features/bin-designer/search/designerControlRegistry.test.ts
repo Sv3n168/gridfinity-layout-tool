@@ -14,7 +14,6 @@ const baseCtx: ControlAvailabilityContext = {
   hasText: true,
   bedFitShown: true,
   viewMode: 'rail',
-  slideTrayEnabled: true,
   scanAvailable: true,
 };
 
@@ -61,7 +60,6 @@ describe('designerControlRegistry', () => {
         hasText: false,
         bedFitShown: false,
         viewMode: 'scroll',
-        slideTrayEnabled: false,
         scanAvailable: false,
       })
     ).toBe(true);
@@ -82,13 +80,8 @@ describe('designerControlRegistry', () => {
     expect(isDesignerControlAvailable('bd-type', { ...baseCtx, hasText: false })).toBe(false);
   });
 
-  it('hides the slide tray unless the labs flag is on', () => {
-    expect(
-      isDesignerControlAvailable('bd-slide-tray', { ...baseCtx, slideTrayEnabled: true })
-    ).toBe(true);
-    expect(
-      isDesignerControlAvailable('bd-slide-tray', { ...baseCtx, slideTrayEnabled: false })
-    ).toBe(false);
+  it('always offers the slide tray', () => {
+    expect(isDesignerControlAvailable('bd-slide-tray', baseCtx)).toBe(true);
   });
 
   it('shows print-fit in the rail always but in the scroll only when it has something to say', () => {

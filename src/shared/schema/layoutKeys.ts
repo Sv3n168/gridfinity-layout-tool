@@ -153,6 +153,7 @@ export const BASEPLATE_PARAMS_KEYS = [
   'invertDovetails',
   'preferIdenticalPieces',
   'connectorStyle',
+  'connectorDowelShape',
   'connectorSlotsAllEdges',
   'connectorFitOffset',
   'cornerRadius',

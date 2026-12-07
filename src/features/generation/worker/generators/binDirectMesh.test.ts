@@ -279,6 +279,10 @@ describe('binDirectMesh — canBinUseDirectMesh gate', () => {
     ['wall pattern', { wallPattern: { ...DEFAULT_BIN_PARAMS.wallPattern, enabled: true } }],
     ['lid', { lid: { ...DEFAULT_BIN_PARAMS.lid, enabled: true } }],
     ['overhang', { overhang: { left: 2, right: 0, front: 0, back: 0 } }],
+    [
+      'free walls',
+      { freeWalls: [{ id: 'fw1', x0: 0, y0: 10, x1: 30, y1: 10, heightMm: 20, thicknessMm: 1.2 }] },
+    ],
   ];
 
   for (const [label, override] of fallbackCases) {

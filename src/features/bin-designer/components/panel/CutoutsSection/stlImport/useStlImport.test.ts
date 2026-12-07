@@ -297,6 +297,68 @@ describe('useStlImport', () => {
   });
 });
 
+describe('useStlImport fitting the bin to the part', () => {
+  beforeEach(() => {
+    useDesignerStore.setState(useDesignerStore.getInitialState());
+    useDesignerStore.getState().setParams({ width: 4, depth: 4, height: 10 });
+    importMesh.mockResolvedValue({
+      ok: true,
+      asset,
+      positions: new Float32Array(9),
+      indices: new Uint32Array(3),
+      suggestedCutDepth: 5,
+    });
+  });
+
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
+
+  async function openPending() {
+    const hook = renderHook(() => useStlImport());
+    act(() => {
+      feedFile(makeFile());
+    });
+    await waitFor(() => {
+      expect(hook.result.current.pending).not.toBeNull();
+    });
+    return hook;
+  }
+
+  it('resizes an empty bin to the part, undone in one step with the pocket', async () => {
+    const { result } = await openPending();
+    expect(result.current.fitBin).toBe(true);
+    expect(result.current.pending?.fit).toEqual({ width: 1, depth: 1, height: 2 });
+
+    await act(async () => {
+      await result.current.place();
+    });
+    const placed = useDesignerStore.getState().params;
+    expect([placed.width, placed.depth, placed.height]).toEqual([1, 1, 2]);
+    expect(placed.cutouts).toHaveLength(1);
+
+    act(() => {
+      useDesignerStore.getState().undo();
+    });
+    const undone = useDesignerStore.getState().params;
+    expect([undone.width, undone.depth, undone.height]).toEqual([4, 4, 10]);
+    expect(undone.cutouts).toHaveLength(0);
+  });
+
+  it('keeps the bin size when the option is turned off', async () => {
+    const { result } = await openPending();
+    act(() => {
+      result.current.setFitBin(false);
+    });
+    await act(async () => {
+      await result.current.place();
+    });
+    const params = useDesignerStore.getState().params;
+    expect([params.width, params.depth, params.height]).toEqual([4, 4, 10]);
+    expect(params.cutouts).toHaveLength(1);
+  });
+});
+
 describe('useStlImport placement while the mesh is being stored', () => {
   beforeEach(() => {
     useDesignerStore.setState(useDesignerStore.getInitialState());

@@ -78,6 +78,7 @@ describe('MultiBinInspector', () => {
     moveToLayer: vi.fn(),
     requestDelete: vi.fn(),
     moveToStaging: vi.fn(),
+    duplicate: vi.fn(),
     clearSelection: vi.fn(),
     rotateBin: vi.fn(),
     applySuggestedSize: vi.fn(),
@@ -323,6 +324,15 @@ describe('MultiBinInspector', () => {
       render(<MultiBinInspector inspector={inspector} variant="desktop" />);
 
       expect(screen.queryByText('To stash')).not.toBeInTheDocument();
+    });
+
+    it('calls duplicate when the duplicate button is clicked', () => {
+      const inspector = createMockInspector();
+      render(<MultiBinInspector inspector={inspector} variant="desktop" />);
+
+      fireEvent.click(screen.getByText('Duplicate'));
+
+      expect(inspector.duplicate).toHaveBeenCalled();
     });
 
     it('calls moveToStaging when stash button clicked', () => {

@@ -11,7 +11,6 @@ const allAvailable: ControlAvailabilityContext = {
   hasText: true,
   bedFitShown: true,
   viewMode: 'rail',
-  slideTrayEnabled: true,
   scanAvailable: true,
 };
 
@@ -20,7 +19,6 @@ const restricted: ControlAvailabilityContext = {
   hasText: false,
   bedFitShown: false,
   viewMode: 'scroll',
-  slideTrayEnabled: false,
   scanAvailable: false,
 };
 

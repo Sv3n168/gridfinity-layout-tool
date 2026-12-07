@@ -38,6 +38,7 @@ const pending: PendingStlImport = {
   rotation: { x: 0, y: 0, z: 30 },
   oversized: false,
   designTriangles: 10_000,
+  fit: null,
 };
 
 const noop = () => undefined;
@@ -140,5 +141,40 @@ describe('StlImportDialog', () => {
     expect(place).toBeDisabled();
     fireEvent.click(place);
     expect(onPlace).not.toHaveBeenCalled();
+  });
+
+  it('offers fitting the bin when a fit exists, and reports the toggle', () => {
+    const onFit = vi.fn();
+    render(
+      <StlImportDialog
+        pending={{ ...pending, oversized: true, fit: { width: 2, depth: 1, height: 3 } }}
+        importing={false}
+        fitBin
+        onFitBinChange={onFit}
+        onRotate={noop}
+        onPlace={noop}
+        onCancel={noop}
+      />
+    );
+    const row = screen.getByRole('switch', { name: /2 × 1 × 3u/ });
+    // A bin that will grow to the part is not oversized.
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.click(row);
+    expect(onFit).toHaveBeenCalledWith(false);
+  });
+
+  it('hides the fit option when the bin cannot be resized to the part', () => {
+    render(
+      <StlImportDialog
+        pending={pending}
+        importing={false}
+        fitBin
+        onFitBinChange={noop}
+        onRotate={noop}
+        onPlace={noop}
+        onCancel={noop}
+      />
+    );
+    expect(screen.queryByText(/u\)$/)).not.toBeInTheDocument();
   });
 });

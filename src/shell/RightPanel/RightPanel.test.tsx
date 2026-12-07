@@ -155,6 +155,7 @@ describe('RightPanel', () => {
     confirmDelete: vi.fn(),
     cancelDelete: vi.fn(),
     moveToStaging: vi.fn(),
+    duplicate: vi.fn(),
     clearSelection: vi.fn(),
     rotateBin: vi.fn(),
     applySuggestedSize: vi.fn(),

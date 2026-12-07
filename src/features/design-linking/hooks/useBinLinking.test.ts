@@ -23,6 +23,7 @@ vi.mock('@/features/bin-designer/storage/DesignerStorage', () => ({
   loadDesign: vi.fn(),
   deleteDesign: vi.fn(),
   updateDesignParams: vi.fn(),
+  saveDesign: vi.fn(),
 }));
 
 vi.mock('@/features/bin-designer/store/customBinRegistry', () => ({
@@ -33,6 +34,7 @@ vi.mock('@/features/bin-designer/store/customBinRegistry', () => ({
   registryOverhangFields: vi.fn(() => ({})),
   registrySplitFields: vi.fn(() => ({})),
   registrySlantFields: vi.fn(() => ({})),
+  registryParamsEntry: vi.fn((d: { id: string; name: string }) => ({ id: d.id, name: d.name })),
 }));
 
 vi.mock('@/shared/contexts/MutationsContext', () => ({
@@ -1023,6 +1025,54 @@ describe('useBinLinking', () => {
       });
 
       expect(mockAddToast).toHaveBeenCalledWith(expect.objectContaining({ type: 'error' }));
+    });
+  });
+
+  describe('makeUniqueDesign', () => {
+    it('copies the design, relinks only this bin and opens the copy', async () => {
+      const shared = designId('design-shared');
+      const a = makeBin({ id: binId('bin-a'), linkedDesignId: shared, label: 'Schrauben' });
+      const b = makeBin({ id: binId('bin-b'), x: gridUnits(2), linkedDesignId: shared });
+      const { mockUpdateBin } = setupStores([a, b]);
+      vi.mocked(DesignerStorage.loadDesign).mockResolvedValue(
+        ok({ id: shared, name: 'Fach 2x3', params: makeDesignParams(), createdAt: '', updatedAt: '' } as never)
+      );
+      vi.mocked(DesignerStorage.saveDesign).mockResolvedValue(
+        ok({ id: designId('design-copy'), name: 'Fach 2x3 – Schrauben', params: makeDesignParams(), createdAt: '', updatedAt: '' } as never)
+      );
+
+      const { result } = renderHook(() => useBinLinking());
+      let done = false;
+      await act(async () => {
+        done = await result.current.makeUniqueDesign(a.id);
+      });
+
+      expect(done).toBe(true);
+      expect(DesignerStorage.saveDesign).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'Fach 2x3 – Schrauben', parentDesignId: shared })
+      );
+      expect(CustomBinRegistry.upsertRegistryEntry).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'design-copy' })
+      );
+      expect(mockUpdateBin).toHaveBeenCalledTimes(1);
+      expect(mockUpdateBin).toHaveBeenCalledWith(a.id, { linkedDesignId: 'design-copy' });
+      expect(pushStateSpy).toHaveBeenCalled();
+    });
+
+    it('leaves the link alone when the design cannot be loaded', async () => {
+      const a = makeBin({ linkedDesignId: designId('gone') });
+      const { mockUpdateBin } = setupStores([a]);
+      vi.mocked(DesignerStorage.loadDesign).mockResolvedValue(err(storageNotFound('gone')));
+
+      const { result } = renderHook(() => useBinLinking());
+      let done = true;
+      await act(async () => {
+        done = await result.current.makeUniqueDesign(a.id);
+      });
+
+      expect(done).toBe(false);
+      expect(DesignerStorage.saveDesign).not.toHaveBeenCalled();
+      expect(mockUpdateBin).not.toHaveBeenCalled();
     });
   });
 });

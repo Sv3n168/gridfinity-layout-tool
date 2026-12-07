@@ -7,6 +7,7 @@
  * - ASCII grid map: visual assembly layout, front at bottom
  */
 
+import { dowelFitForPlate } from '@/shared/constants/dowelConnector';
 import type { ResolvedBaseplateParams } from '@/shared/types/bin';
 import type { StackPrintParams } from '@/core/types';
 import { STACK_SEAM_TRIM_MM } from '@/core/types';
@@ -251,6 +252,7 @@ function generateConnectorKeySection(
   key: { fileName: string; count: number },
   params: ResolvedBaseplateParams
 ): string {
+  if (params.connectorStyle === 'dowel') return dowelSection(key, params);
   const copyText = key.count === 1 ? 'Print 1 copy' : `Print ${key.count} copies`;
   const offset = params.connectorFitOffset ?? 0;
   const isSnapClip = params.connectorStyle === 'snapClip';
@@ -292,6 +294,33 @@ function generateConnectorKeySection(
   ].join('\n');
 }
 
+function dowelSection(
+  key: { fileName: string; count: number },
+  params: ResolvedBaseplateParams
+): string {
+  const fit = dowelFitForPlate(params);
+  const length = `${fit.pinLengthMm.toFixed(0)}mm`;
+  const make =
+    fit.shape === 'filament'
+      ? [
+          `  Filament pins (1.75mm), ${key.count} × ${length}`,
+          `    Cut ${key.count} pieces of ${length} from 1.75mm filament (PLA or PETG),`,
+          '    straight and burr-free. No file to print.',
+        ]
+      : [
+          `  dowel_pin (${key.fileName})`,
+          `    ${key.count === 1 ? 'Print 1 copy' : `Print ${key.count} copies`} — ${fit.shape}, ${fit.sizeMm.toFixed(1)}mm across flats, ${length} long.`,
+          '    Print lying flat as oriented, 100% infill or 4+ walls.',
+        ];
+  return [
+    '─── Dowel connectors ────────────────────────────',
+    '',
+    ...make,
+    '    Push one pin halfway into each seam hole of one piece, then press the',
+    '    neighbouring piece on. Too tight? Raise the Connector fit offset.',
+  ].join('\n');
+}
+
 /** Signed mm string for print-guide notes, e.g. "+0.05mm", "-0.10mm". */
 function formatSignedMm(value: number): string {
   // toFixed(2) matches the 0.05 step precision and the clearance values already
@@ -320,7 +349,9 @@ function generateHeader(
         ? 'puzzle key connectors'
         : params.connectorStyle === 'snapClip'
           ? 'snap clip connectors'
-          : 'connectors'
+          : params.connectorStyle === 'dowel'
+            ? 'dowel connectors'
+            : 'connectors'
     );
 
   const featureStr = features.length > 0 ? features.join(', ') : 'standard';

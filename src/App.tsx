@@ -93,6 +93,8 @@ import { useCommunityPublishReturn } from '@/shared/hooks/useCommunityPublishRet
 import { useCommunityLikeReturn } from '@/shell/hooks/useCommunityLikeReturn';
 import { useCommunityDigestCheck } from '@/shell/hooks/useCommunityDigestCheck';
 import { usePlacesFindResults } from '@/shell/hooks/usePlacesFindResults';
+import { HubFindBridge } from '@/features/places/components/HubFindBridge';
+import { HubLayoutImport } from '@/features/layout-library/components/HubLayoutImport';
 
 let hasRenderedInitialLayout = false;
 
@@ -498,6 +500,8 @@ export default function App() {
           every shell tree and route has exactly one. */}
       <LiveRegion />
       <ToastContainer />
+      <HubFindBridge />
+      <HubLayoutImport />
       {binExampleGalleryOpen && (
         <Suspense fallback={null}>
           <DesignGalleryModal onClose={closeBinExampleGallery} />

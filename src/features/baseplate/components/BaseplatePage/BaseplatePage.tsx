@@ -33,6 +33,7 @@ import { useBaseplateLibraryInit } from '../../hooks/useBaseplateLibraryInit';
 import { useBaseplateAutoSave } from '../../hooks/useBaseplateAutoSave';
 import { useBaseplateExport } from '../../hooks/useBaseplateExport';
 import { BaseplateSelector } from '../BaseplateSelector';
+import { LaserCutButton } from '../LaserCutButton/LaserCutButton';
 import { useBaseplatePageStore } from '../../store/baseplatePageStore';
 import { generateBaseplateFileName, toNamingParams } from '../../utils/fileNaming';
 import { buildFullParams } from '../../utils/buildFullParams';
@@ -47,7 +48,6 @@ import {
 } from '@/shared/components/ExportDialog';
 import { useToastStore } from '@/core/store/toast';
 import { useSettingsStore } from '@/core/store/settings';
-import { ExperimentalKernelBadge } from '@/shared/components/ExperimentalKernelBadge';
 import type { ExportFileFormat } from '@/shared/types/bin';
 
 const BaseplateLibraryModal = lazyWithRetry(() =>
@@ -326,6 +326,7 @@ export function BaseplatePage() {
             )}
             <span className="hidden lg:inline">{t('common.export')}</span>
           </Button>
+          <LaserCutButton compact={isMobile} />
         </div>
 
         <div className="flex items-center gap-1 flex-shrink-0">
@@ -343,7 +344,6 @@ export function BaseplatePage() {
           </aside>
           <main className="relative flex-1 overflow-hidden">
             {preview}
-            <ExperimentalKernelBadge />
           </main>
         </div>
       ) : isLandscape ? (
@@ -351,7 +351,6 @@ export function BaseplatePage() {
         <div className="flex flex-1 overflow-hidden">
           <main className="relative flex-1 overflow-hidden">
             {preview}
-            <ExperimentalKernelBadge />
           </main>
           <aside className="w-64 shrink-0 overflow-hidden border-l border-stroke-subtle bg-surface-secondary">
             {panel}
@@ -365,7 +364,6 @@ export function BaseplatePage() {
             style={{ height: isMobile ? '40vh' : '50vh' }}
           >
             {preview}
-            <ExperimentalKernelBadge />
           </main>
           <aside className="flex-1 overflow-hidden bg-surface-secondary">{panel}</aside>
         </div>

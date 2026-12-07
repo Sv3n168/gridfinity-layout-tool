@@ -17,6 +17,7 @@ import * as THREE from 'three';
 // Side-effect: must run before any <Text> mounts under this Canvas.
 import '@/shared/webgl/configureTroikaText';
 import { Dialog, Button, ProgressBar, Stepper } from '@/design-system';
+import { FeatureToggle } from '../../FeatureToggle';
 import { SpaceMouseController } from '@/shared/spacemouse/components/SpaceMouseController';
 import { useTranslation } from '@/i18n';
 import { MAX_MESH_TRIANGLES_PER_DESIGN } from '@/shared/generation/meshAsset';
@@ -31,6 +32,8 @@ interface StlImportDialogProps {
   readonly importing: boolean;
   /** Storing the mesh for placement: Place stays disabled, Cancel still cancels. */
   readonly placing?: boolean;
+  readonly fitBin?: boolean;
+  readonly onFitBinChange?: (on: boolean) => void;
   readonly onRotate: (axis: keyof MeshImportRotation, degrees: number) => void;
   readonly onPlace: () => void;
   readonly onCancel: () => void;
@@ -65,6 +68,8 @@ export function StlImportDialog({
   pending,
   importing,
   placing = false,
+  fitBin = false,
+  onFitBinChange,
   onRotate,
   onPlace,
   onCancel,
@@ -168,7 +173,18 @@ export function StlImportDialog({
             </p>
           )}
 
-          {pending.oversized && (
+          {pending.fit && onFitBinChange && (
+            <FeatureToggle
+              label={t('binDesigner.cutouts.stlImport.fitBin', {
+                size: `${String(pending.fit.width)} × ${String(pending.fit.depth)} × ${String(pending.fit.height)}u`,
+              })}
+              checked={fitBin}
+              onChange={() => onFitBinChange(!fitBin)}
+              disabled={importing || placing}
+            />
+          )}
+
+          {pending.oversized && !(fitBin && pending.fit) && (
             <p className="text-sm text-warning" role="alert">
               {t('binDesigner.cutouts.stlImport.oversizeWarning')}
             </p>

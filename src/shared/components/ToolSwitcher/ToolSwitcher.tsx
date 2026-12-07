@@ -18,6 +18,7 @@ import type { IntentPrefetchHandlers } from '@/shared/hooks/useIntentPrefetch';
 import { warmBaseplate, warmDesigner } from '@/shared/hooks/usePrefetchChunks';
 import { useTranslation } from '@/i18n';
 import { ICON_PATHS } from '@/shared/constants/iconPaths';
+import { isInHub } from '@/shared/hub/isInHub';
 
 interface ToolSwitcherProps {
   /** Compact mode for mobile layouts */
@@ -77,7 +78,7 @@ function getIconSize(iconOnly: boolean, compact: boolean): string {
   return 'w-4 h-4';
 }
 
-export function ToolSwitcher({
+function ToolSwitcherStandalone({
   compact = false,
   iconOnly = false,
   labelsFromXl = false,
@@ -167,4 +168,10 @@ export function ToolSwitcher({
       </div>
     </div>
   );
+}
+
+/** Hidden inside the PrintForge hub, whose own navigation replaces it. */
+export function ToolSwitcher(props: ToolSwitcherProps) {
+  if (isInHub()) return null;
+  return <ToolSwitcherStandalone {...props} />;
 }

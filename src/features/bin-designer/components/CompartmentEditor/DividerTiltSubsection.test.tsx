@@ -5,6 +5,7 @@ import { useDesignerStore } from '@/features/bin-designer/store';
 import { useSettingsStore } from '@/core/store/settings';
 import { DEFAULT_BIN_PARAMS } from '@/features/bin-designer/constants';
 import { resetAllStores } from '@/test/testUtils';
+import { resolveBinFloorMm } from '@/shared/utils/slotMath';
 
 const enableAngledDividers = (): void => {
   useSettingsStore.getState().updateSetting('angledDividersEnabled', true);
@@ -61,10 +62,41 @@ describe('DividerTiltSubsection', () => {
     expect(screen.getByText('Between Comp 1 (left) and Comp 2 (right)')).toBeInTheDocument();
     expect(screen.getByRole('slider', { name: /^angle$/i })).toBeInTheDocument();
     expect(screen.getByRole('slider', { name: /^lean$/i })).toBeInTheDocument();
-    // Angle and Lean are the visible numeric fields; Shift stays in the
-    // collapsed Fine-tune, and the endpoint offsets are not exposed at all.
-    expect(screen.getAllByRole('spinbutton')).toHaveLength(2);
+    // Angle, Lean and the divider's own height are the visible numeric fields;
+    // Shift stays in the collapsed Fine-tune, and the endpoint offsets are not exposed at all.
+    expect(screen.getAllByRole('spinbutton')).toHaveLength(3);
+    expect(screen.getByRole('spinbutton', { name: 'Height of this divider' })).toBeInTheDocument();
     expect(screen.queryByRole('spinbutton', { name: /Top|Bottom|Left|Right/i })).toBeNull();
+  });
+
+  it('shows a divider height from the cavity floor, as free walls are, and stores it above the floor slab', () => {
+    setGrid(2, 1);
+    const floor = resolveBinFloorMm(useDesignerStore.getState().params);
+    useDesignerStore.setState((s) => ({
+      params: {
+        ...s.params,
+        compartments: {
+          ...s.params.compartments,
+          dividerOverrides: [
+            {
+              compartmentA: 0,
+              compartmentB: 1,
+              offsetStart: 0,
+              offsetEnd: 0,
+              heightMm: floor + 12,
+            },
+          ],
+        },
+      },
+    }));
+    render(<DividerTiltSubsection />);
+    openInspector();
+    const field = screen.getByRole('spinbutton', { name: 'Height of this divider' });
+    expect(Number((field as HTMLInputElement).value)).toBeCloseTo(12, 1);
+    fireEvent.change(field, { target: { value: '8' } });
+    fireEvent.blur(field);
+    const stored = useDesignerStore.getState().params.compartments.dividerOverrides?.[0]?.heightMm;
+    expect(stored).toBeCloseTo(8 + floor, 1);
   });
 
   it('clicking a preset commits a tilt for the selected divider', () => {

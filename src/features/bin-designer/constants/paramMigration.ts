@@ -96,6 +96,7 @@ import {
   migrateInteriorFilletMm,
 } from './paramMigrationCompartments';
 import { migrateSlant, normalizeSlant } from '@/shared/utils/slantPlan';
+import { migrateFreeWalls } from '../utils/freeWalls';
 export { migrateWalls } from './paramMigrationWalls';
 export type { LegacyWallConfig } from './paramMigrationWalls';
 
@@ -578,6 +579,7 @@ export function migrateParams(params: MigrateParamsInput): BinParams {
     ...optionalInteriorFillet(rawInteriorFillet),
     ...(rawSplitToFitBed === false ? { splitToFitBed: false } : {}),
     slant: migrateSlant((rest as Record<string, unknown>).slant),
+    freeWalls: migrateFreeWalls((rest as Record<string, unknown>).freeWalls),
   });
   return withResolvedCutoutDepths(normalizeSlant(migrated));
 }
@@ -614,6 +616,7 @@ export const STYLE_DEFAULT_OMIT_KEYS = [
   // A handle rest belongs to one block's knives, not to a reusable style.
   'knifeRest',
   'inserts',
+  'freeWalls',
   'handles',
   'walls',
   'overhang',
