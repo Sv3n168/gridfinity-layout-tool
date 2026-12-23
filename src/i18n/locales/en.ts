@@ -1484,6 +1484,8 @@ const en: Record<string, string> = {
   'mobile.help': 'Help',
   'mobile.settings': 'Settings',
   'mobile.binMenu.editProperties': 'Edit properties',
+  'mobile.binMenu.downloadStl': 'Download as STL',
+  'mobile.binMenu.preparingStl': 'Preparing STL…',
   'mobile.binMenu.rotate': 'Rotate',
   'mobile.binMenu.expandToFit': 'Expand to fit',
   'mobile.binMenu.mergeIntoOne': 'Merge into a bento',

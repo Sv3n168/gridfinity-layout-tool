@@ -4176,6 +4176,8 @@
   "loading.settings": "설정 로딩 중",
   "loading.sharedWithMe": "로딩 중...",
   "loading.supporters": "서포터 로딩 중",
+  "mobile.binMenu.downloadStl": "STL로 다운로드",
+  "mobile.binMenu.preparingStl": "STL 준비 중…",
   "mobile.binMenu.editProperties": "속성 편집",
   "mobile.binMenu.expandToFit": "빈틈에 맞춰 확장",
   "mobile.binMenu.lockSize": "크기 잠금",

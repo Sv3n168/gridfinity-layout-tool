@@ -4266,6 +4266,8 @@
   "loading.settings": "Laster innstillinger",
   "loading.sharedWithMe": "Laster...",
   "loading.supporters": "Laster støttespillere",
+  "mobile.binMenu.downloadStl": "Last ned som STL",
+  "mobile.binMenu.preparingStl": "Klargjør STL…",
   "mobile.binMenu.editProperties": "Rediger egenskaper",
   "mobile.binMenu.expandToFit": "Utvid til å passe",
   "mobile.binMenu.lockSize": "Lås størrelse",

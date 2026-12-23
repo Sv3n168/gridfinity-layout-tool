@@ -4176,6 +4176,8 @@
   "loading.settings": "設定を読み込み中",
   "loading.sharedWithMe": "読み込み中...",
   "loading.supporters": "サポーターを読み込み中",
+  "mobile.binMenu.downloadStl": "STLとしてダウンロード",
+  "mobile.binMenu.preparingStl": "STLを準備中…",
   "mobile.binMenu.editProperties": "プロパティを編集",
   "mobile.binMenu.expandToFit": "隙間に合わせて拡張",
   "mobile.binMenu.lockSize": "サイズをロック",

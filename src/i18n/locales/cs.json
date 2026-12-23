@@ -4356,6 +4356,8 @@
   "loading.settings": "Načítání nastavení",
   "loading.sharedWithMe": "Načítání…",
   "loading.supporters": "Načítání podporovatelů",
+  "mobile.binMenu.downloadStl": "Stáhnout jako STL",
+  "mobile.binMenu.preparingStl": "Příprava STL…",
   "mobile.binMenu.editProperties": "Upravit vlastnosti",
   "mobile.binMenu.expandToFit": "Roztáhnout na míru",
   "mobile.binMenu.lockSize": "Zamknout velikost",

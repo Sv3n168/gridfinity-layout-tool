@@ -4266,6 +4266,8 @@
   "loading.settings": "Cargando configuración",
   "loading.sharedWithMe": "Cargando...",
   "loading.supporters": "Cargando colaboradores",
+  "mobile.binMenu.downloadStl": "Descargar como STL",
+  "mobile.binMenu.preparingStl": "Preparando STL…",
   "mobile.binMenu.editProperties": "Editar Propiedades",
   "mobile.binMenu.expandToFit": "Ajustar al espacio",
   "mobile.binMenu.lockSize": "Bloquear tamaño",

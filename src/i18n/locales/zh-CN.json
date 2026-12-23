@@ -4176,6 +4176,8 @@
   "loading.settings": "正在加载设置",
   "loading.sharedWithMe": "加载中…",
   "loading.supporters": "正在加载支持者",
+  "mobile.binMenu.downloadStl": "下载为 STL",
+  "mobile.binMenu.preparingStl": "正在准备 STL…",
   "mobile.binMenu.editProperties": "编辑属性",
   "mobile.binMenu.expandToFit": "扩展以填满",
   "mobile.binMenu.lockSize": "锁定尺寸",

@@ -1,9 +1,12 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { BinContextMenu } from './BinContextMenu';
 import { resetAllStores, createTestBin } from '@/test/testUtils';
 import { STAGING_ID } from '@/core/constants';
 import { gridUnits } from '@/core/types';
+import { exportBinStl } from '@/shell/layoutExport/exportBinStl';
+
+vi.mock('@/shell/layoutExport/exportBinStl', () => ({ exportBinStl: vi.fn() }));
 
 // Mock dependencies
 vi.mock('@/shared/contexts', () => ({
@@ -19,7 +22,11 @@ vi.mock('@/shared/components/ContextMenu', () => ({
   ContextMenuContainer: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="context-menu">{children}</div>
   ),
-  ContextMenuItem: ({ label }: { label: string }) => <div data-testid="menu-item">{label}</div>,
+  ContextMenuItem: ({ label, onClick }: { label: string; onClick: () => void }) => (
+    <button type="button" data-testid="menu-item" onClick={onClick}>
+      {label}
+    </button>
+  ),
   ContextMenuDivider: () => <div data-testid="divider" />,
 }));
 
@@ -109,6 +116,21 @@ describe('BinContextMenu', () => {
     const bin = createTestBin({ layerId: STAGING_ID });
     render(<BinContextMenu bin={bin} position={{ x: 0, y: 0 }} onClose={vi.fn()} />);
     expect(screen.queryByText('mobile.binMenu.expandToFit')).not.toBeInTheDocument();
+  });
+
+  it('downloads the bin as STL and closes', async () => {
+    const bin = createTestBin();
+    const onClose = vi.fn();
+    render(<BinContextMenu bin={bin} position={{ x: 0, y: 0 }} onClose={onClose} />);
+    fireEvent.click(screen.getByText('mobile.binMenu.downloadStl'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(exportBinStl).toHaveBeenCalledWith(bin.id, expect.any(Function)));
+  });
+
+  it('offers no STL for the rest half of a knife block', () => {
+    const bin = createTestBin({ pairRole: 'rest' });
+    render(<BinContextMenu bin={bin} position={{ x: 0, y: 0 }} onClose={vi.fn()} />);
+    expect(screen.queryByText('mobile.binMenu.downloadStl')).not.toBeInTheDocument();
   });
 
   describe('size lock', () => {
