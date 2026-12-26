@@ -1284,6 +1284,8 @@
   "mobile.nav.list": "სია",
   "mobile.help": "დახმარება",
   "mobile.settings": "პარამეტრები",
+  "mobile.binMenu.downloadStl": "STL-ად ჩამოტვირთვა",
+  "mobile.binMenu.preparingStl": "STL მზადდება…",
   "mobile.binMenu.editProperties": "თვისებების რედაქტირება",
   "mobile.binMenu.rotate": "მობრუნება",
   "mobile.binMenu.expandToFit": "მოსარგებად გაფართოება",

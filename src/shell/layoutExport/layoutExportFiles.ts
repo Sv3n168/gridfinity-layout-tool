@@ -12,7 +12,17 @@ import { withSocketNozzle } from '@/shared/generation/socketNozzle';
 import { buildBinDownloadPayload } from '@/features/bin-designer/utils/binDownloadHelpers';
 import type { SplitExportParts } from '@/features/bin-designer/utils/binDownloadHelpers';
 import { DEFAULT_SPLIT_CONNECTOR_CONFIG } from '@/features/bin-designer/constants/defaults';
-import type { LayoutExportable, LayoutSplitPlan } from './planLayoutBinExport';
+import { isOk } from '@/core/result';
+import { decodeMeshData } from '@/shared/generation/meshAsset';
+import { resolveMeshAsset } from '@/shared/generation/meshRefs';
+// Deep import: the STL builder lives in the worker-adjacent export module; the
+// generation barrel would pull the whole bridge stack into this chunk.
+import { buildSTLBufferFromIndexed } from '@/features/generation/export/stlExporter';
+import type {
+  LayoutExportable,
+  LayoutMeshExportable,
+  LayoutSplitPlan,
+} from './planLayoutBinExport';
 
 export function baseNameOf(path: string): string {
   return (path.split('/').pop() ?? path).replace(/\.[^.]+$/, '');
@@ -110,4 +120,17 @@ export async function splitFiles(
     data: piece.data,
   }));
   return { files, parts: { binPieces: result.pieces, companionPieces, lidFaceGroups } };
+}
+
+/** An imported mesh written back out as STL, or null when its asset is missing or corrupt. */
+export async function meshStl(mesh: LayoutMeshExportable): Promise<ArrayBuffer | null> {
+  const asset = await resolveMeshAsset(mesh.asset);
+  const decoded = asset ? await decodeMeshData(asset.data, asset.triangleCount) : null;
+  if (!decoded || !isOk(decoded)) return null;
+  return buildSTLBufferFromIndexed(
+    decoded.value.positions,
+    new Float32Array(0),
+    decoded.value.indices,
+    baseNameOf(mesh.path)
+  );
 }

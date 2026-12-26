@@ -22,6 +22,7 @@ import { mlTracking } from '@/shared/analytics/useMLTracking';
 import { findBinById } from '@/shared/utils/entity';
 import { isErr, isOk, getUserMessage } from '@/core/result';
 import { useTranslation } from '@/i18n';
+import { primeExportFolder } from '@/shared/exportDestination/exportFolder';
 import { lazyWithRetry, namedExport } from '@/shared/utils/lazyWithRetry';
 import { Button } from '@/design-system';
 import type { Bin, LayerId } from '@/core/types';
@@ -96,6 +97,16 @@ export function BinContextMenu({ bin, position, onClose, source }: BinContextMen
       }
     });
     onClose();
+  };
+
+  const handleDownloadStl = () => {
+    // Needs the click itself: the folder permission prompt is refused after an await.
+    primeExportFolder();
+    onClose();
+    void import('@/shell/layoutExport/exportBinStl').then(
+      ({ exportBinStl }) => exportBinStl(bin.id, t),
+      () => addToast(t('designLinking.toast.exportFailed'), 'error')
+    );
   };
 
   const handleEdit = () => {
@@ -222,6 +233,24 @@ export function BinContextMenu({ bin, position, onClose, source }: BinContextMen
             }
             label={t('common.duplicate')}
             onClick={handleDuplicate}
+          />
+        )}
+
+        {/* A knife block's rest half ships with the block's own export. */}
+        {bin.pairRole !== 'rest' && (
+          <ContextMenuItem
+            icon={
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                />
+              </svg>
+            }
+            label={t('mobile.binMenu.downloadStl')}
+            onClick={handleDownloadStl}
           />
         )}
 

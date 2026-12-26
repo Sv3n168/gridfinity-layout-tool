@@ -14,7 +14,7 @@ import { useEffect, useRef } from 'react';
 import { useDesignerStore } from '../store/designer';
 import { useToastStore } from '@/core/store/toast';
 import { useTranslation } from '@/i18n';
-import { isFractional, STAGING_ID } from '@/core/constants';
+import { isFractional } from '@/core/constants';
 import { isOk } from '@/core/result';
 import { binId } from '@/core/types';
 import { saveDesign, setActiveDesignId } from '@/features/bin-designer/storage/DesignerStorage';
@@ -28,10 +28,7 @@ import {
   registryKnifeRestFields,
 } from '@/features/bin-designer/store/customBinRegistry';
 import { useLayoutStore } from '@/core/store/layout';
-import { defaultsForNewDesign } from '@/features/bin-designer/store/helpers';
-import { withSyncedLidHeight } from '@/features/bin-designer/utils/lidHeightUnits';
-import { hasDetachableFeet } from '@/features/bin-designer/types/base';
-import { computeMatchedFootLattice } from '@/shared/utils/fractionalEdge';
+import { paramsForNewBin } from '@/features/bin-designer/utils/paramsForBin';
 
 interface CreateFromBinParams {
   createFrom: 'bin';
@@ -155,48 +152,17 @@ export function useCreateFromBin(): void {
     // whichever design was open a moment ago, so the new design silently
     // inherited that one's overhang, cutouts, lid and everything else — an
     // overhang in particular makes the bin no longer fit the footprint it was
-    // created from. `defaultsForNewDesign` is what `newDesign`
-    // uses, so a saved "default for new bins" style still applies.
-    //
-    // Overhang is right to leave off: a layout bin's overhang is resolved at
-    // export time from its `extendToMargin` flag (`resolveBinOverhang`), not
-    // stored on the design.
+    // created from. `paramsForNewBin` starts from the saved "default for new
+    // bins", as `newDesign` does.
     //
     // The half-unit edge arrives on the URL, already resolved from where the
     // source bin's half cell lands in the drawer. Left as a
     // non-manual choice so moving the bin later surfaces a mismatch warning.
-    const defaults = defaultsForNewDesign();
-    const source = layoutState.layout.bins.find((b) => b.id === urlParams.linkBin);
-    const lattice =
-      source === undefined || source.layerId === STAGING_ID
-        ? {}
-        : computeMatchedFootLattice(
-            {
-              width: urlParams.width,
-              depth: urlParams.depth,
-              halfSockets: defaults.base.halfSockets,
-              detachableFeet: hasDetachableFeet(defaults.base),
-            },
-            layoutState.layout.drawer,
-            [{ x: source.x, y: source.y }]
-          );
-    const binParams = withSyncedLidHeight({
-      ...defaults,
-      base: { ...defaults.base, ...lattice },
-      width: urlParams.width,
-      depth: urlParams.depth,
-      height: urlParams.height,
-      ...(isFractional(urlParams.width) && urlParams.fractionalEdgeX
-        ? { fractionalEdgeX: urlParams.fractionalEdgeX }
-        : {}),
-      ...(isFractional(urlParams.depth) && urlParams.fractionalEdgeY
-        ? { fractionalEdgeY: urlParams.fractionalEdgeY }
-        : {}),
-      fractionalEdgeManualX: false,
-      fractionalEdgeManualY: false,
-      gridUnitMm: layoutState.layout.gridUnitMm,
-      heightUnitMm: layoutState.layout.heightUnitMm,
-    });
+    const binParams = paramsForNewBin(
+      urlParams,
+      layoutState.layout.bins.find((b) => b.id === urlParams.linkBin),
+      layoutState.layout
+    );
 
     // Set the dimensions (don't use setParams as it pushes to history)
     // We want a clean slate, not an undo state with default params

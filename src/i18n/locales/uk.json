@@ -4446,6 +4446,8 @@
   "loading.settings": "Завантаження налаштувань",
   "loading.sharedWithMe": "Завантаження...",
   "loading.supporters": "Завантаження прихильників",
+  "mobile.binMenu.downloadStl": "Завантажити як STL",
+  "mobile.binMenu.preparingStl": "Підготовка STL…",
   "mobile.binMenu.editProperties": "Редагувати властивості",
   "mobile.binMenu.expandToFit": "Розширити за розміром",
   "mobile.binMenu.lockSize": "Заблокувати розмір",

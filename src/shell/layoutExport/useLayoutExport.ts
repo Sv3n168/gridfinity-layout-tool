@@ -25,12 +25,7 @@ import { withSocketNozzle } from '@/shared/generation/socketNozzle';
 // Deep import (not the barrel): this code only runs inside the lazy
 // layout-export chunk (same rationale as planLabelPlateExport's deep imports).
 import { buildLabelPlateColorConfig } from '@/features/bin-designer/utils/labelPlateColors';
-import { decodeMeshData } from '@/shared/generation/meshAsset';
-import { resolveMeshAsset } from '@/shared/generation/meshRefs';
 import { parseSTLBinary } from '@/shared/generation/stlParser';
-// Deep import: the STL builder lives in the worker-adjacent export module; the
-// generation barrel would pull the whole bridge stack into this chunk.
-import { buildSTLBufferFromIndexed } from '@/features/generation/export/stlExporter';
 import { deliverExport } from '@/shared/exportDestination/deliverExport';
 import { primeExportFolder } from '@/shared/exportDestination/exportFolder';
 import { packageFilesAsZip } from '@/shared/generation/zipExport';
@@ -61,7 +56,7 @@ import type { LabelPlateExportSpec } from '@/shared/generation/bridge';
 import { buildLayoutManifest } from './buildLayoutManifest';
 import type { ManifestLabelGroup } from './buildLayoutManifest';
 import { buildLayoutProjectFile, createProjectPartCollector } from './buildProjectFile';
-import { baseNameOf, combinedFiles, splitFiles } from './layoutExportFiles';
+import { baseNameOf, combinedFiles, meshStl, splitFiles } from './layoutExportFiles';
 
 type Progress = { current: number; total: number; label?: string } | null;
 
@@ -276,15 +271,8 @@ export function useLayoutExport(): UseLayoutExportReturn {
         // needed). Plan already excludes these under STEP. A single corrupt
         // asset skips that design rather than aborting the whole archive.
         for (const m of plan.meshExportable) {
-          const asset = await resolveMeshAsset(m.asset);
-          const decoded = asset ? await decodeMeshData(asset.data, asset.triangleCount) : null;
-          if (decoded && isOk(decoded)) {
-            const stl = buildSTLBufferFromIndexed(
-              decoded.value.positions,
-              new Float32Array(0),
-              decoded.value.indices,
-              baseNameOf(m.path)
-            );
+          const stl = await meshStl(m);
+          if (stl) {
             if (projectMode) projectParts.addStl(baseNameOf(m.path), stl);
             else binFiles.push({ path: m.path, data: stl });
           } else {

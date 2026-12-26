@@ -4266,6 +4266,8 @@
   "loading.settings": "Instellingen laden",
   "loading.sharedWithMe": "Laden...",
   "loading.supporters": "Ondersteuners laden",
+  "mobile.binMenu.downloadStl": "Downloaden als STL",
+  "mobile.binMenu.preparingStl": "STL wordt voorbereid…",
   "mobile.binMenu.editProperties": "Eigenschappen bewerken",
   "mobile.binMenu.expandToFit": "Passend vergroten",
   "mobile.binMenu.lockSize": "Afmetingen vergrendelen",
